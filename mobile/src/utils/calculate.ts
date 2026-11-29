@@ -25,3 +25,40 @@ export function getTimeAgo(time: Date): string {
 
   return "just now";
 }
+
+type DateInput = Date | string | number;
+
+export function formatInviteTime(
+  date: DateInput,
+  now: Date = new Date(),
+): string {
+  const d = new Date(date);
+  const diffMs: number = now.getTime() - d.getTime();
+
+  const MINUTE = 60 * 1000;
+  const HOUR = 60 * MINUTE;
+  const DAY = 24 * HOUR;
+
+  const startOfDay = (x: Date): number =>
+    new Date(x.getFullYear(), x.getMonth(), x.getDate()).getTime();
+
+  const dayDiff: number = Math.round((startOfDay(now) - startOfDay(d)) / DAY);
+
+  if (diffMs < MINUTE) return "Just now";
+  if (diffMs < HOUR) return `${Math.floor(diffMs / MINUTE)}m ago`;
+
+  if (dayDiff === 0) {
+    return d.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
+  }
+  if (dayDiff === 1) return "Yesterday";
+  if (dayDiff < 7) {
+    return d.toLocaleDateString([], { weekday: "short" });
+  }
+
+  const options: Intl.DateTimeFormatOptions = {
+    month: "short",
+    day: "numeric",
+    ...(d.getFullYear() !== now.getFullYear() && { year: "numeric" }),
+  };
+  return d.toLocaleDateString([], options);
+}

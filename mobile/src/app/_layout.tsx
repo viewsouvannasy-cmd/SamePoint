@@ -26,6 +26,7 @@ export default function RootLayout() {
                 backgroundColor: isDark ? "#111111" : "#ffffff",
               },
               title: "Create Project",
+              headerTintColor: isDark ? "#ffffff" : "#000000",
               headerTitleStyle: {
                 fontSize: 18,
                 fontWeight: "600",
@@ -45,6 +46,7 @@ export default function RootLayout() {
                 backgroundColor: isDark ? "#111111" : "#ffffff",
               },
               title: "Setting",
+              headerTintColor: isDark ? "#ffffff" : "#000000",
               headerTitleStyle: {
                 fontSize: 18,
                 fontWeight: "600",
@@ -62,6 +64,7 @@ export default function RootLayout() {
                 backgroundColor: isDark ? "#111111" : "#ffffff",
               },
               title: "Change user name",
+              headerTintColor: isDark ? "#ffffff" : "#000000",
               headerTitleStyle: {
                 fontSize: 18,
                 fontWeight: "600",

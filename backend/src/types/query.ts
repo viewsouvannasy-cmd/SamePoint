@@ -26,3 +26,14 @@ export interface TotalEachState {
   current_state: "new_task" | "in_review" | "approved";
   count: number;
 }
+
+export interface InboxInvite {
+  inbox_id: number;
+  p_id: number;
+  project_name: string;
+  user_send_invite_name: string;
+  user_send_invite_seed: string;
+  position: string;
+  status: "pending" | "accepted" | "declined";
+  creaet_at: Date;
+}

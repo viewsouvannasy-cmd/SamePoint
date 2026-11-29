@@ -1,10 +1,19 @@
 // query
-import { getUserData, readUserProfile, updateUserName } from "./user-query.js";
+import {
+  getInviteData,
+  getUserData,
+  isUserGotInvite,
+  readUserProfile,
+  updateInviteStatus,
+  updateUserName,
+} from "./user-query.js";
+import { writeNewMember } from "../../utils/query/insert.js";
 
 // validation
 import {
   getUserInfoSchema,
   changeUserNameSchema,
+  acceptInviteSchema,
 } from "../../validation/user-valid.js";
 
 // types
@@ -102,4 +111,73 @@ const changeUserName = async (
   }
 };
 
-export { getUserInfo, getUserProfile, changeUserName };
+const getInvitation = async (
+  req: Request,
+  res: Response,
+  next: NextFunction,
+) => {
+  try {
+    const parse = getUserInfoSchema.safeParse(req.body);
+
+    if (!parse.success) {
+      return res
+        .status(401)
+        .json({ ok: false, msg: parse.error.issues[0].message, data: [] });
+    }
+
+    const { user_id } = parse.data;
+
+    const results = await getInviteData(user_id);
+
+    res
+      .status(200)
+      .json({ ok: true, msg: "Get invite data success", data: results });
+  } catch (error) {
+    next(error);
+  }
+};
+
+const acceptInvite = async (
+  req: Request,
+  res: Response,
+  next: NextFunction,
+) => {
+  try {
+    const parse = acceptInviteSchema.safeParse(req.body);
+
+    if (!parse.success) {
+      return res
+        .status(400)
+        .json({ ok: false, msg: parse.error.issues[0].message, data: [] });
+    }
+
+    const { user_id, inbox_id, p_id, position } = parse.data;
+
+    // check user is got the invite
+    const isGotInvite = await isUserGotInvite(inbox_id, user_id);
+    if (!isGotInvite) {
+      return res
+        .status(401)
+        .json({ ok: false, msg: "Invalid invitation", data: [] });
+    }
+
+    // update invite status be accepted
+    // and add user to be member in the project
+    await Promise.all([
+      updateInviteStatus(inbox_id, "accepted"),
+      writeNewMember(p_id, user_id, position, false),
+    ]);
+
+    res.status(201).json({ ok: true, msg: "accept invited success", data: [] });
+  } catch (error) {
+    next(error);
+  }
+};
+
+export {
+  getUserInfo,
+  getUserProfile,
+  changeUserName,
+  acceptInvite,
+  getInvitation,
+};

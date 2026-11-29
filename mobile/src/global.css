@@ -34,6 +34,7 @@
   --foreground: #000000;
   --foreground-secondary: #525252;
   --foreground-inverse: #ffffff;
+  --foreground-agree: #2e8c21;
 }
 
 @media (prefers-color-scheme: dark) {
@@ -63,6 +64,7 @@
     --foreground: #ffffff;
     --foreground-secondary: #b5b5b5;
     --foreground-inverse: #000000;
+    --foreground-agree: #31af20;
   }
 }
 
@@ -91,4 +93,5 @@
   --color-foreground: var(--foreground);
   --color-foreground-secondary: var(--foreground-secondary);
   --color-foreground-inverse: var(--foreground-inverse);
+  --color-foreground-agree: var(--foreground-agree);
 }

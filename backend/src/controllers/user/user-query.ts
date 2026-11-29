@@ -1,7 +1,7 @@
 import { read_sql, write_sql } from "../../configs/database.js";
 
 // types
-import type { User } from "../../types/query.js";
+import type { InboxInvite, User } from "../../types/query.js";
 
 export const getUserData = async (user_id: number) => {
   return (await read_sql`           
@@ -38,4 +38,49 @@ export const updateUserName = async (user_id: number, new_name: string) => {
     WHERE user_id = ${user_id}
     RETURNING user_id
     `) as [{ user_id: number }] | [];
+};
+
+export const getInviteData = async (user_id: number) => {
+  return (await read_sql`
+    SELECT 
+        i.inbox_id,
+        i.p_id,
+        p.project_name,
+        us.user_name as user_send_invite_name,
+        us.avatar_seed as user_send_invite_seed,
+        i.position,
+        i.status,
+        i.create_at
+    FROM inboxs AS i
+    INNER JOIN users AS us
+        ON i.user_send_invite = us.user_id
+    INNER JOIN projects AS p 
+        ON i.p_id = p.p_id
+    WHERE user_receive_invite = ${user_id}
+    `) as InboxInvite[];
+};
+
+export const isUserGotInvite = async (
+  inbox_id: number,
+  user_id: number,
+): Promise<boolean> => {
+  const results = await read_sql`
+  SELECT 
+  inbox_id
+  FROM inboxs 
+  WHERE inbox_id= ${inbox_id} AND user_receive_invite = ${user_id}
+  `;
+
+  return results.length === 0;
+};
+
+export const updateInviteStatus = async (
+  inbox_id: number,
+  status: "accepted" | "declined",
+) => {
+  await write_sql`
+    UPDATE inboxs 
+    SET status  = ${status}
+    WHERE inbox_id = ${inbox_id}
+    `;
 };
