@@ -9,7 +9,7 @@ import { getAccessToken } from "@/store/token/accessToken";
 import { SERVER_HOST } from "@/config/env";
 
 // type
-import type { User, UserProfile } from "@/types/data";
+import type { InviteDataList, User, UserProfile } from "@/types/response";
 
 const getUserData = async (isRetry = false): Promise<User> => {
   try {
@@ -72,4 +72,19 @@ const changeUserName = async (
   }
 };
 
-export { getUserData, getUserProfile, changeUserName };
+const getInviteData = async (isRetry = false): Promise<InviteDataList> => {
+  try {
+    const accessToken = getAccessToken();
+    const res = await axios.get(`${SERVER_HOST}/api/v1/user/invitation`, {
+      headers: { Authorization: `Bearer ${accessToken}` },
+    });
+
+    return res.data;
+  } catch (error) {
+    return await handleAccessTokenError(error, isRetry, () =>
+      getInviteData(true),
+    );
+  }
+};
+
+export { getUserData, getUserProfile, changeUserName, getInviteData };

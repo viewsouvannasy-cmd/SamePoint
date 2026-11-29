@@ -6,7 +6,12 @@ import { AxiosError } from "axios";
 import queryClient from "@/config/query-client";
 
 // func
-import { changeUserName, getUserData, getUserProfile } from "./user-func";
+import {
+  changeUserName,
+  getInviteData,
+  getUserData,
+  getUserProfile,
+} from "./user-func";
 
 // key
 import { USER } from "@/constants/key-query";
@@ -34,5 +39,12 @@ export const useChangeUserName = () => {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: [...USER] });
     },
+  });
+};
+
+export const useGetInviteData = () => {
+  return useQuery({
+    queryFn: () => getInviteData(false),
+    queryKey: [...USER, "inbox-invite"],
   });
 };

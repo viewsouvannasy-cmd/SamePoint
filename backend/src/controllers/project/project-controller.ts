@@ -5,28 +5,32 @@ import {
   readTaskData,
   readTotalTaskOfEachState,
   searchProjectList,
+  writeNewInvite,
   writeNewProject,
   writeUpdateArchiveProject,
   writeUpdateProject,
 } from "./project-query.js";
-import { writeNewMember } from "./member/member-query.js";
+import { writeNewMember } from "../../utils/query/insert.js";
 
 // utils
 import { formatProjectData } from "../../utils/project/format.js";
 import { isProjectOwner } from "../../utils/query/checkOwner.js";
 import { isUserMember } from "../../utils/query/checkValid.js";
+import { findUserById } from "../../utils/query/findUser.js";
 
 // validation
 import {
   archiveProjectSchema,
   createProjectSchema,
   searchProjectSchema,
+  sendInvitationSchema,
 } from "../../validation/project/project-valid.js";
 import { getUserInfoSchema } from "../../validation/user-valid.js";
 
 // type
 import type { Request, Response, NextFunction } from "express";
 
+// create project
 const createProject = async (
   req: Request,
   res: Response,
@@ -45,8 +49,10 @@ const createProject = async (
 
     const { user_id, project_name, describe } = parse.data;
 
+    // create project
     const [newProject] = await writeNewProject(project_name, describe);
 
+    // write user create project be the first member
     await writeNewMember(newProject.p_id, user_id, "admin", true);
 
     res.status(201).json({ ok: true, msg: "Create project success", data: [] });
@@ -55,6 +61,7 @@ const createProject = async (
   }
 };
 
+// get project list data
 const getProjectList = async (
   req: Request,
   res: Response,
@@ -102,6 +109,7 @@ const getProjectList = async (
   }
 };
 
+// update project name and describe
 const updateProject = async (
   req: Request,
   res: Response,
@@ -122,6 +130,7 @@ const updateProject = async (
     const projectId = Number(p_id);
     const { user_id, project_name, describe } = parse.data;
 
+    // check user is be able to make change
     const isOwner = await isProjectOwner(user_id, projectId);
     if (!isOwner) {
       return res.status(401).json({
@@ -131,6 +140,7 @@ const updateProject = async (
       });
     }
 
+    // update the project to the database
     await writeUpdateProject(projectId, project_name, describe);
 
     res.status(202).json({ ok: true, msg: "Update project success", data: [] });
@@ -170,6 +180,7 @@ const updateProject = async (
 //   }
 // };
 
+// turn between archive and not archive
 const switchArchiveProject = async (
   req: Request,
   res: Response,
@@ -205,6 +216,7 @@ const switchArchiveProject = async (
   }
 };
 
+// seach  projects
 const searchProject = async (
   req: Request,
   res: Response,
@@ -257,10 +269,62 @@ const searchProject = async (
   }
 };
 
+// send project invitation
+const sendInvitation = async (
+  req: Request,
+  res: Response,
+  next: NextFunction,
+) => {
+  try {
+    const parse = sendInvitationSchema.safeParse({
+      ...req.body,
+      p_id: Number(req.params.p_id),
+    });
+
+    if (!parse.success) {
+      return res
+        .status(400)
+        .json({ ok: false, msg: parse.error.issues[0].message, data: [] });
+    }
+
+    const { user_id, p_id, position, to_user_id } = parse.data;
+
+    // check user is valid to send invite
+    const isOwner = await isProjectOwner(user_id, p_id);
+    if (!isOwner) {
+      return res.status(401).json({
+        ok: false,
+        msg: "You are not be able to edit this project",
+        data: [],
+      });
+    }
+
+    // check is to_user_id is exist in the database
+    const [isUserExist] = await findUserById(to_user_id);
+    if (!isUserExist || user_id === to_user_id) {
+      return res.status(401).json({
+        ok: false,
+        msg: "Invalid user id",
+        data: [],
+      });
+    }
+
+    // write invite to database
+    await writeNewInvite(p_id, user_id, position, to_user_id);
+
+    res
+      .status(200)
+      .json({ ok: false, msg: "Send invitation success", data: [] });
+  } catch (error) {
+    next(error);
+  }
+};
+
 export {
   createProject,
   getProjectList,
   updateProject,
   switchArchiveProject,
   searchProject,
+  sendInvitation,
 };

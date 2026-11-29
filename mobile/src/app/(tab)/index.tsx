@@ -13,7 +13,7 @@ import { useState } from "react";
 import Icon from "@/components/icon/Icon";
 
 // main components
-import { Header } from "@/components/app/index/Header";
+import { Header } from "@/components/app/Header";
 import { ProjectItem } from "@/components/app/index/project-item/ProjectItem";
 
 // api
@@ -59,7 +59,7 @@ function Project() {
       className="bg-background flex-1"
     >
       <StatusBar barStyle={isDark ? "light-content" : "dark-content"} />
-      <Header />
+      <Header tab="project" />
 
       <View className="mt-3 flex-1 overflow-hidden px-4">
         <Animated.View

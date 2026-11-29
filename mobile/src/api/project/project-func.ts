@@ -9,7 +9,7 @@ import { handleAccessTokenError } from "@/utils/handleError";
 import { SERVER_HOST } from "@/config/env";
 
 // type
-import type { ProjectDataList } from "@/types/data";
+import type { ProjectDataList } from "@/types/response";
 
 const getProjectListData = async (
   isRetry = false,

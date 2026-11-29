@@ -1,30 +1,3 @@
-import type { BaseReponse } from "./response";
-
-export interface User extends BaseReponse {
-  data: [
-    {
-      user_name: string;
-      user_email: string;
-      avatar_seed: string;
-      profile_url: string;
-      total_archive_project: number;
-    },
-  ];
-}
-
-export interface UserProfile extends BaseReponse {
-  data: [
-    {
-      avatar_seed: string;
-      profile_url: string;
-    },
-  ];
-}
-
-export interface ProjectDataList extends BaseReponse {
-  data: ProjectItemData[];
-}
-
 export interface ProjectItemData {
   p_id: number;
   project_name: string;
@@ -45,4 +18,15 @@ export interface TaskData {
     current_state: "new_task" | "in_review" | "approved";
     create_at: Date;
   }[];
+}
+
+export interface InboxInvite {
+  inbox_id: number;
+  p_id: number;
+  project_name: string;
+  user_send_invite_name: string;
+  user_send_invite_seed: string;
+  position: string;
+  status: "pending" | "accepted" | "declined";
+  creaet_at: Date;
 }

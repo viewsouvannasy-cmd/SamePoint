@@ -25,3 +25,14 @@ export const searchProjectSchema = z.object({
   user_id: numberId,
   search: z.string().trim().toLowerCase(),
 });
+
+export const sendInvitationSchema = z.object({
+  user_id: numberId,
+  p_id: numberId,
+  position: z
+    .string({ error: "Position is required" })
+    .trim()
+    .min(1, "Position is required")
+    .max(100, "Position must be 100 characters or less"),
+  to_user_id: numberId,
+});

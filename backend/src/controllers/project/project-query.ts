@@ -140,3 +140,20 @@ export const searchProjectList = async (user_id: number, search: string) => {
                 )
   `) as ProjectData[];
 };
+
+export const writeNewInvite = async (
+  p_id: number,
+  user_id: number,
+  position: string,
+  to_user_id: number,
+) => {
+  await write_sql`
+  INSERT INTO inboxs (p_id, user_send_invite, user_receive_invite, position)
+  VALUES (
+  ${p_id},
+  ${user_id},
+  ${to_user_id},
+  ${position}
+  )
+  `;
+};
