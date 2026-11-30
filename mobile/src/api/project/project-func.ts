@@ -9,7 +9,7 @@ import { handleAccessTokenError } from "@/utils/handleError";
 import { SERVER_HOST } from "@/config/env";
 
 // type
-import type { ProjectDataList } from "@/types/response";
+import type { ProjectDataList, ResProjectDetait } from "@/types/response";
 
 const getProjectListData = async (
   isRetry = false,
@@ -79,4 +79,23 @@ const createProject = async (
   }
 };
 
-export { getProjectListData, searchProject, createProject };
+const getProjectDetail = async (
+  isRetry = false,
+  { p_id }: { p_id: number },
+): Promise<ResProjectDetait> => {
+  try {
+    const accessToken = getAccessToken();
+    const res = await axios.get(
+      `${SERVER_HOST}/api/v1/project/${p_id}/detail`,
+      { headers: { Authorization: `Bearer ${accessToken}` } },
+    );
+
+    return res.data;
+  } catch (error) {
+    return await handleAccessTokenError(error, isRetry, () =>
+      getProjectDetail(true, { p_id }),
+    );
+  }
+};
+
+export { getProjectListData, searchProject, createProject, getProjectDetail };

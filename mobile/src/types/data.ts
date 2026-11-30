@@ -28,5 +28,12 @@ export interface InboxInvite {
   user_send_invite_seed: string;
   position: string;
   status: "pending" | "accepted" | "declined";
-  creaet_at: Date;
+  create_at: Date;
+}
+
+export interface ProjectDetail {
+  project_name: string;
+  user_id: number;
+  is_owner: boolean;
+  avatar_seed: string;
 }

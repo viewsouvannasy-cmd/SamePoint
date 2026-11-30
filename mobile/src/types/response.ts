@@ -1,3 +1,4 @@
+import { ProjectDetail } from "./../../../backend/src/types/query";
 import { InboxInvite, ProjectItemData } from "./data";
 
 export interface BaseReponse {
@@ -40,6 +41,10 @@ export interface ProjectDataList extends BaseReponse {
 
 export interface InviteDataList extends BaseReponse {
   data: InboxInvite[];
+}
+
+export interface ResProjectDetait extends BaseReponse {
+  data: ProjectDetail[];
 }
 
 // ======= error response type ============= //

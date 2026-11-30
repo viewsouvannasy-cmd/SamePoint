@@ -1,5 +1,6 @@
 import type {
   ProjectData,
+  ProjectDetail,
   TaskDate,
   TotalEachState,
 } from "../../types/query.js";
@@ -21,7 +22,6 @@ export function formatProjectData(
     p_id: number;
     project_name: string;
     describe: string;
-    is_owner: boolean;
     member_seeds: string[];
     new_task: {
       count: number;
@@ -52,7 +52,6 @@ export function formatProjectData(
         p_id: item.p_id,
         project_name: item.project_name,
         describe: item.describe,
-        is_owner: item.is_owner,
         member_seeds: [],
         new_task: {
           count: 0,
@@ -96,7 +95,32 @@ export function formatProjectData(
   return result;
 }
 
+// this function is use filter approved tasks that have been done more then 8 minutes out
 function isThenMoreEightMinAgo(time: Date) {
   const eightMinutesMs = 8 * 60 * 1000;
   return Date.now() - time.getTime() > eightMinutesMs;
+}
+
+export function formatProjectDetail(user_id: number, data: ProjectDetail[]) {
+  const results: Partial<{
+    project_name: string;
+    is_owner: boolean;
+    member_seeds: string[];
+  }> = {};
+
+  results.project_name = data[0].project_name;
+
+  data.forEach((item) => {
+    if (user_id === item.user_id) {
+      results.is_owner = item.is_owner;
+    }
+    if (results.member_seeds === undefined) {
+      results.member_seeds = [];
+      results.member_seeds.push(item.avatar_seed);
+    } else {
+      results.member_seeds.push(item.avatar_seed);
+    }
+  });
+
+  return results;
 }

@@ -1,6 +1,7 @@
 import { read_sql, write_sql } from "../../configs/database.js";
 import type {
   ProjectData,
+  ProjectDetail,
   TaskDate,
   TotalEachState,
 } from "../../types/query.js";
@@ -156,4 +157,22 @@ export const writeNewInvite = async (
   ${position}
   )
   `;
+};
+
+// ===== project detail ======== //
+
+export const readProjectDetail = async (p_id: number) => {
+  return (await read_sql`
+  SELECT 
+    p.project_name,
+    u.user_id,
+    m.is_owner,
+    u.avatar_seed
+  FROM projects AS p
+  INNER JOIN members AS m
+    ON p.p_id = m.p_id 
+  INNER JOIN users AS u 
+    ON m.user_id = u.user_id
+  WHERE p.p_id = ${p_id}
+  `) as ProjectDetail[];
 };

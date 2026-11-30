@@ -14,7 +14,7 @@ import Icon from "@/components/icon/Icon";
 
 // main components
 import { Header } from "@/components/app/Header";
-import { ProjectItem } from "@/components/app/index/project-item/ProjectItem";
+import { ProjectItem } from "@/components/app/index/ProjectItem";
 
 // api
 import { useGetProjectListDate, useSearchProject } from "@/api/project/project";
