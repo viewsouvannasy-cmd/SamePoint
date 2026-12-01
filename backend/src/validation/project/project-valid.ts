@@ -36,3 +36,9 @@ export const sendInvitationSchema = z.object({
     .max(100, "Position must be 100 characters or less"),
   to_user_id: numberId,
 });
+
+// ======== project detail validation ========== //
+export const getProjectDetailDataSchema = z.object({
+  user_id: numberId,
+  p_id: numberId,
+});

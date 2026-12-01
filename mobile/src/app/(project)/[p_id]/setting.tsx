@@ -1,0 +1,136 @@
+import { View, Text, Pressable, useColorScheme } from "react-native";
+
+// components
+import Icon from "@/components/icon/Icon";
+
+const Setting = () => {
+  const colorScheme = useColorScheme();
+  const isDark = colorScheme === "dark";
+  return (
+    <View className="bg-background flex-1 gap-5 p-5">
+      <View className="gap-2">
+        <Text className="text-foreground-secondary text-sm font-semibold">
+          PROJECT
+        </Text>
+        <View className="bg-border gap-px overflow-hidden rounded-3xl">
+          <Pressable className="bg-background-secondary-muted active:bg-border flex-row items-center justify-between px-4 py-3">
+            <View className="flex-row items-center gap-3">
+              <View className="flex h-6 w-6 items-center justify-center">
+                <Icon
+                  name="unfold"
+                  size={21}
+                  color={isDark ? "#ffffff" : "#000000"}
+                />
+              </View>
+              <View>
+                <Text className="text-foreground text-lg font-medium">
+                  General
+                </Text>
+                <Text className="text-foreground-secondary text-sm">
+                  Name, description
+                </Text>
+              </View>
+            </View>
+
+            <Icon
+              name="chevron"
+              size={15}
+              strokeWidth={2}
+              color={isDark ? "#b5b5b5" : "#525252"}
+            />
+          </Pressable>
+
+          <Pressable className="bg-background-secondary-muted active:bg-border flex-row items-center justify-between px-4 py-3">
+            <View className="flex-row items-center gap-3">
+              <View className="flex h-6 w-6 items-center justify-center">
+                <Icon
+                  name="members"
+                  size={21}
+                  color={isDark ? "#ffffff" : "#000000"}
+                />
+              </View>
+              <View>
+                <Text className="text-foreground text-lg font-medium">
+                  Members & roles
+                </Text>
+                <Text className="text-foreground-secondary text-sm">
+                  4 members
+                </Text>
+              </View>
+            </View>
+
+            <Icon
+              name="chevron"
+              size={15}
+              strokeWidth={2}
+              color={isDark ? "#b5b5b5" : "#525252"}
+            />
+          </Pressable>
+
+          <Pressable className="bg-background-secondary-muted active:bg-border flex-row items-center justify-between px-4 py-3">
+            <View className="flex-row items-center gap-3">
+              <View className="flex h-6 w-6 items-center justify-center">
+                <Icon
+                  name="plus"
+                  size={21}
+                  color={isDark ? "#ffffff" : "#000000"}
+                />
+              </View>
+              <View>
+                <Text className="text-foreground text-lg font-medium">
+                  Add Members
+                </Text>
+                <Text className="text-foreground-secondary text-sm">
+                  Invite to anohter user to join project
+                </Text>
+              </View>
+            </View>
+
+            <Icon
+              name="chevron"
+              size={15}
+              strokeWidth={2}
+              color={isDark ? "#b5b5b5" : "#525252"}
+            />
+          </Pressable>
+        </View>
+      </View>
+
+      <View className="gap-2">
+        <Text className="text-foreground-secondary text-sm font-semibold">
+          DANGER ZONE
+        </Text>
+        <View className="bg-border gap-px overflow-hidden rounded-3xl">
+          <Pressable className="bg-background-secondary-muted active:bg-border flex-row items-center justify-between px-4 py-3">
+            <View className="flex-row items-center gap-3">
+              <View className="flex h-6 w-6 items-center justify-center">
+                <Icon
+                  name="trash"
+                  size={21}
+                  color={isDark ? "#a72d27" : "#d93025"}
+                />
+              </View>
+              <View>
+                <Text className="text-error text-lg font-medium">
+                  Delete project
+                </Text>
+                <Text className="text-foreground-secondary text-sm">
+                  This is for admin
+                </Text>
+              </View>
+            </View>
+
+            <Icon
+              name="chevron"
+              size={15}
+              strokeWidth={2}
+              color={isDark ? "#b5b5b5" : "#525252"}
+            />
+          </Pressable>
+        </View>
+      </View>
+    </View>
+  );
+};
+
+export default Setting;

@@ -17,6 +17,7 @@ interface InboxItemProps {
 const InboxItem = ({ item }: InboxItemProps) => {
   const colorScheme = useColorScheme();
   const isDark = colorScheme === "dark";
+
   return (
     <View className="border-t-border flex-row gap-4 border-t p-5">
       <Avatar seed={item.user_send_invite_seed} dark={isDark} />
@@ -37,7 +38,7 @@ const InboxItem = ({ item }: InboxItemProps) => {
             <Text
               className={` ${item.status !== "pending" ? "text-foreground-secondary font-medium" : "text-blue-500"}`}
             >
-              {formatInviteTime(item.creaet_at)}
+              {formatInviteTime(item.create_at)}
             </Text>
             {item.status === "pending" && (
               <View className="h-3 w-3 rounded-full bg-blue-500" />

@@ -11,6 +11,8 @@ import CameraIcon from "./icon-list/CameraIcon";
 import UserIcon from "./icon-list/UserIcon";
 import MailIcon from "./icon-list/MailIcon";
 import ChevronIcon from "./icon-list/ChevronIcon";
+import UnfoldIcon from "./icon-list/UnfoldIcon";
+import MembersIcon from "./icon-list/MembersIcon";
 
 // types
 import type { IconType } from "@/types/icon";
@@ -30,6 +32,8 @@ const icons = {
   mail: MailIcon,
   chevron: ChevronIcon,
   camera: CameraIcon,
+  unfold: UnfoldIcon,
+  members: MembersIcon,
 } satisfies Record<string, ComponentType<IconType>>;
 
 type IconName = keyof typeof icons;
