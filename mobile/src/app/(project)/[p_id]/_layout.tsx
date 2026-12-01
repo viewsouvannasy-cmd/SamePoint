@@ -3,8 +3,11 @@ import { useColorScheme } from "react-native";
 import { useLocalSearchParams } from "expo-router";
 import { useEffect } from "react";
 
+// context
+import { useCurrentProjectDataHeader } from "@/context/currentProjectDataHeader";
+
 // api
-import { useGetProjectDetail } from "@/api/project/project";
+import { useGetPorjectDetailPartHeader } from "@/api/project/project";
 
 export default function Layout() {
   const colorScheme = useColorScheme();
@@ -14,8 +17,20 @@ export default function Layout() {
 
   const { p_id } = useLocalSearchParams();
 
-  const { data } = useGetProjectDetail(Number(p_id));
+  const { data } = useGetPorjectDetailPartHeader(Number(p_id));
 
+  const { setCurrentProjectData } = useCurrentProjectDataHeader();
+
+  useEffect(() => {
+    if (!data) return;
+    // this data is be globel state use with ProjectHeader component
+    setCurrentProjectData(data.data[0]);
+  }, [p_id, data, setCurrentProjectData]);
+
+  // clean data when out of the page
+  useEffect(() => {
+    return () => setCurrentProjectData(null);
+  }, [setCurrentProjectData]);
   return (
     <NativeTabs tintColor={tintColor}>
       <NativeTabs.Trigger name="index">

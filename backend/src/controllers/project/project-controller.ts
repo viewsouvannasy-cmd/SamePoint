@@ -114,46 +114,6 @@ const getProjectList = async (
   }
 };
 
-// update project name and describe
-const updateProject = async (
-  req: Request,
-  res: Response,
-  next: NextFunction,
-) => {
-  try {
-    const parse = createProjectSchema.safeParse(req.body);
-    if (!parse.success) {
-      const error = parse.error.issues[0];
-      return res.status(400).json({
-        ok: false,
-        msg: { point: error.path[0], content: error.message },
-        data: [],
-      });
-    }
-
-    const { p_id } = req.params;
-    const projectId = Number(p_id);
-    const { user_id, project_name, describe } = parse.data;
-
-    // check user is be able to make change
-    const isOwner = await isProjectOwner(user_id, projectId);
-    if (!isOwner) {
-      return res.status(401).json({
-        ok: false,
-        msg: "You are not be able to edit this project",
-        data: [],
-      });
-    }
-
-    // update the project to the database
-    await writeUpdateProject(projectId, project_name, describe);
-
-    res.status(202).json({ ok: true, msg: "Update project success", data: [] });
-  } catch (error) {
-    next(error);
-  }
-};
-
 // const deleteProject = async (
 //   req: Request,
 //   res: Response,
@@ -274,6 +234,48 @@ const searchProject = async (
   }
 };
 
+// ============ project detail ============= //
+
+const getProjectDetailData = async (
+  req: Request,
+  res: Response,
+  next: NextFunction,
+) => {
+  try {
+    const parse = getProjectDetailDataSchema.safeParse({
+      ...req.body,
+      p_id: Number(req.params.p_id),
+    });
+
+    if (!parse.success) {
+      return res
+        .status(400)
+        .json({ ok: false, msg: parse.error.issues[0].message, data: [] });
+    }
+
+    const { user_id, p_id } = parse.data;
+
+    // check is user is member of the project
+    const isMember = await isUserMember(p_id, user_id);
+    if (!isMember) {
+      return res
+        .status(401)
+        .json({ ok: false, msg: "Invliad members", data: [] });
+    }
+
+    const results = await readProjectDetail(p_id);
+    const formatData = formatProjectDetail(user_id, results);
+
+    res.status(200).json({
+      ok: true,
+      msg: "Get project detail success",
+      data: [formatData],
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
 // send project invitation
 const sendInvitation = async (
   req: Request,
@@ -325,42 +327,41 @@ const sendInvitation = async (
   }
 };
 
-// ============ project detail ============= //
-
-const getProjectDetailData = async (
+// update project name and describe
+const updateProject = async (
   req: Request,
   res: Response,
   next: NextFunction,
 ) => {
   try {
-    const parse = getProjectDetailDataSchema.safeParse({
-      ...req.body,
-      p_id: Number(req.params.p_id),
-    });
-
+    const parse = createProjectSchema.safeParse(req.body);
     if (!parse.success) {
-      return res
-        .status(400)
-        .json({ ok: false, msg: parse.error.issues[0].message, data: [] });
+      const error = parse.error.issues[0];
+      return res.status(400).json({
+        ok: false,
+        msg: { point: error.path[0], content: error.message },
+        data: [],
+      });
     }
 
-    const { user_id, p_id } = parse.data;
+    const { p_id } = req.params;
+    const projectId = Number(p_id);
+    const { user_id, project_name, describe } = parse.data;
 
-    // check is user is member of the project
-    const isMember = await isUserMember(p_id, user_id);
-    if (!isMember) {
-      return res
-        .status(401)
-        .json({ ok: false, msg: "Invliad members", data: [] });
+    // check user is be able to make change
+    const isOwner = await isProjectOwner(user_id, projectId);
+    if (!isOwner) {
+      return res.status(401).json({
+        ok: false,
+        msg: "You are not be able to edit this project",
+        data: [],
+      });
     }
 
-    const results = await readProjectDetail(p_id);
+    // update the project to the database
+    await writeUpdateProject(projectId, project_name, describe);
 
-    const formatData = formatProjectDetail(user_id, results);
-
-    res
-      .status(200)
-      .json({ ok: true, msg: "Get project detail success", data: formatData });
+    res.status(202).json({ ok: true, msg: "Update project success", data: [] });
   } catch (error) {
     next(error);
   }

@@ -164,7 +164,9 @@ export const writeNewInvite = async (
 export const readProjectDetail = async (p_id: number) => {
   return (await read_sql`
   SELECT 
+    p.p_id,
     p.project_name,
+    p.describe,
     u.user_id,
     m.is_owner,
     u.avatar_seed

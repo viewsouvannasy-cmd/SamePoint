@@ -1,14 +1,17 @@
 import { create } from "zustand";
 
+import type { ProjectDetail } from "@/types/data";
+
 interface useCurrentProjectDataHeaderProps {
-  data: Partial<{
-    project_name: string;
-    is_owner: boolean;
-    members_seed: string[];
-  }>;
+  data: ProjectDetail | null;
+  setCurrentProjectData: (param: ProjectDetail | null) => void;
 }
 
 export const useCurrentProjectDataHeader =
   create<useCurrentProjectDataHeaderProps>((set) => ({
-    data: {},
+    data: null,
+
+    setCurrentProjectData: (data) => {
+      set({ data: data });
+    },
   }));
