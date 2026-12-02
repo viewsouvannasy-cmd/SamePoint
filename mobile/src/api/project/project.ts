@@ -4,7 +4,7 @@ import { useMutation, useQuery } from "@tanstack/react-query";
 // func
 import {
   createProject,
-  getProjectDetail,
+  getPorjectDetai,
   getProjectListData,
   searchProject,
 } from "./project-func";
@@ -46,15 +46,16 @@ const useCreateProject = () => {
   });
 };
 
-const useGetProjectDetail = (p_id: number) => {
+const useGetPorjectDetailPartHeader = (p_id: number) => {
   return useQuery({
-    queryFn: () => getProjectDetail(false, { p_id }),
+    queryFn: () => getPorjectDetai(false, { p_id }),
     queryKey: [...PROJECT, p_id],
   });
 };
+
 export {
   useGetProjectListDate,
   useCreateProject,
   useSearchProject,
-  useGetProjectDetail,
+  useGetPorjectDetailPartHeader,
 };

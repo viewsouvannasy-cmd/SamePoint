@@ -32,8 +32,9 @@ export interface InboxInvite {
 }
 
 export interface ProjectDetail {
+  p_id: number;
+  describe: string;
   project_name: string;
-  user_id: number;
   is_owner: boolean;
-  avatar_seed: string;
+  member_seeds: string[];
 }

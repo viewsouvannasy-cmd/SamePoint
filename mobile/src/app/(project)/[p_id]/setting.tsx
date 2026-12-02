@@ -1,4 +1,5 @@
 import { View, Text, Pressable, useColorScheme } from "react-native";
+import { useRouter } from "expo-router";
 
 // components
 import Icon from "@/components/icon/Icon";
@@ -6,6 +7,7 @@ import Icon from "@/components/icon/Icon";
 const Setting = () => {
   const colorScheme = useColorScheme();
   const isDark = colorScheme === "dark";
+  const router = useRouter();
   return (
     <View className="bg-background flex-1 gap-5 p-5">
       <View className="gap-2">
@@ -13,7 +15,10 @@ const Setting = () => {
           PROJECT
         </Text>
         <View className="bg-border gap-px overflow-hidden rounded-3xl">
-          <Pressable className="bg-background-secondary-muted active:bg-border flex-row items-center justify-between px-4 py-3">
+          <Pressable
+            onPress={() => router.push("/(project)/general")}
+            className="bg-background-secondary-muted active:bg-border flex-row items-center justify-between px-4 py-3"
+          >
             <View className="flex-row items-center gap-3">
               <View className="flex h-6 w-6 items-center justify-center">
                 <Icon
