@@ -7,6 +7,8 @@ import {
   getPorjectDetai,
   getProjectListData,
   searchProject,
+  searchUserToJoinProject,
+  sendInvitation,
 } from "./project-func";
 
 // config
@@ -17,7 +19,7 @@ import { PROJECT } from "@/constants/key-query";
 
 // type
 import type { AxiosError } from "axios";
-import type { PostResError } from "@/types/response";
+import type { CommonResponse, PostResError } from "@/types/response";
 
 const useGetProjectListDate = () => {
   return useQuery({
@@ -53,9 +55,34 @@ const useGetPorjectDetailPartHeader = (p_id: number) => {
   });
 };
 
+const useSearchUserToJoinProject = (
+  p_id: number | undefined,
+  search: string,
+) => {
+  return useQuery({
+    queryFn: () => searchUserToJoinProject(false, { p_id, search }),
+    queryKey: [...PROJECT, p_id, search],
+  });
+};
+
+const useSendInvitation = () => {
+  return useMutation<
+    void,
+    AxiosError<CommonResponse>,
+    { p_id: number; to_user_id: number; position: string }
+  >({
+    mutationFn: (variable) => sendInvitation(false, variable),
+    onSuccess: (_, variable) => {
+      queryClient.invalidateQueries({ queryKey: [...PROJECT, variable.p_id] });
+    },
+  });
+};
+
 export {
   useGetProjectListDate,
   useCreateProject,
   useSearchProject,
   useGetPorjectDetailPartHeader,
+  useSearchUserToJoinProject,
+  useSendInvitation,
 };

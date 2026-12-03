@@ -9,7 +9,11 @@ import { handleAccessTokenError } from "@/utils/handleError";
 import { SERVER_HOST } from "@/config/env";
 
 // type
-import type { ProjectDataList, ResProjectDetail } from "@/types/response";
+import type {
+  ProjectDataList,
+  ResProjectDetail,
+  ResSearchUser,
+} from "@/types/response";
 
 const getProjectListData = async (
   isRetry = false,
@@ -98,4 +102,75 @@ const getPorjectDetai = async (
   }
 };
 
-export { getProjectListData, searchProject, createProject, getPorjectDetai };
+const searchUserToJoinProject = async (
+  isRetry = false,
+  { p_id, search }: { p_id: number | undefined; search: string },
+): Promise<ResSearchUser> => {
+  try {
+    if (!p_id || search.length === 0) {
+      return {
+        ok: true,
+        msg: "success",
+        data: [],
+      };
+    }
+
+    const accessToken = getAccessToken();
+    const res = await axios.post(
+      `${SERVER_HOST}/api/v1/project/${p_id}/search`,
+      {
+        search,
+      },
+      { headers: { Authorization: `Bearer ${accessToken}` } },
+    );
+
+    return res.data;
+  } catch (error) {
+    return await handleAccessTokenError(error, isRetry, () =>
+      searchUserToJoinProject(true, { p_id, search }),
+    );
+  }
+};
+
+const sendInvitation = async (
+  isRetry = false,
+  {
+    p_id,
+    to_user_id,
+    position,
+  }: { p_id: number; to_user_id: number; position: string },
+): Promise<void> => {
+  try {
+    const accessToken = getAccessToken();
+    await axios.post(
+      `${SERVER_HOST}/api/v1/project/${p_id}/invitation`,
+      {
+        position,
+        to_user_id,
+      },
+      { headers: { Authorization: `Bearer ${accessToken}` } },
+    );
+  } catch (error) {
+    if (isAxiosError(error) && error.response) {
+      if (
+        error.response.data.msg === "ALREADY_GOT_INVITATION" &&
+        error.status === 400
+      ) {
+        throw error;
+      }
+    }
+
+    return await handleAccessTokenError(error, isRetry, () =>
+      sendInvitation(true, { p_id, to_user_id, position }),
+    );
+  }
+};
+
+export {
+  getProjectListData,
+  searchProject,
+  createProject,
+  getPorjectDetai,
+  searchUserToJoinProject,
+  sendInvitation,
+};

@@ -26,19 +26,24 @@ export const searchProjectSchema = z.object({
   search: z.string().trim().toLowerCase(),
 });
 
-export const sendInvitationSchema = z.object({
+// ======== project detail validation ========== //
+export const projectDetailCommonSchema = z.object({
   user_id: numberId,
   p_id: numberId,
+});
+
+export const searchUserToJoinPorjectSchema = projectDetailCommonSchema.extend({
+  search: z
+    .string({ error: "Please provide the content to search" })
+    .trim()
+    .toLowerCase(),
+});
+
+export const sendInvitationSchema = projectDetailCommonSchema.extend({
   position: z
     .string({ error: "Position is required" })
     .trim()
     .min(1, "Position is required")
     .max(100, "Position must be 100 characters or less"),
   to_user_id: numberId,
-});
-
-// ======== project detail validation ========== //
-export const getProjectDetailDataSchema = z.object({
-  user_id: numberId,
-  p_id: numberId,
 });

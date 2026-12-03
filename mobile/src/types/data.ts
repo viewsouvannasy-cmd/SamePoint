@@ -38,3 +38,9 @@ export interface ProjectDetail {
   is_owner: boolean;
   member_seeds: string[];
 }
+
+export interface SearchUser {
+  user_id: number;
+  user_name: string;
+  avatar_seed: string;
+}
