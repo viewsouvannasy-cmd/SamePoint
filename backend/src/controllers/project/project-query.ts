@@ -142,23 +142,6 @@ export const searchProjectList = async (user_id: number, search: string) => {
   `) as ProjectData[];
 };
 
-export const writeNewInvite = async (
-  p_id: number,
-  user_id: number,
-  position: string,
-  to_user_id: number,
-) => {
-  await write_sql`
-  INSERT INTO inboxs (p_id, user_send_invite, user_receive_invite, position)
-  VALUES (
-  ${p_id},
-  ${user_id},
-  ${to_user_id},
-  ${position}
-  )
-  `;
-};
-
 // ===== project detail ======== //
 
 export const readProjectDetail = async (p_id: number) => {
@@ -177,4 +160,51 @@ export const readProjectDetail = async (p_id: number) => {
     ON m.user_id = u.user_id
   WHERE p.p_id = ${p_id}
   `) as ProjectDetail[];
+};
+
+export const readUserToJoinProject = async (p_id: number, search: string) => {
+  return (await read_sql`
+  SELECT
+    user_id,
+    user_name,
+    avatar_seed
+  FROM users
+  WHERE LOWER(user_name) LIKE '%' || ${search} || '%' 
+    AND user_id not in (
+                    SELECT 
+                      user_id 
+                    FROM members 
+                    WHERE p_id = ${p_id}
+                  )
+        
+  `) as { user_id: number; user_name: string; avatar_seed: string }[];
+};
+
+export const writeNewInvite = async (
+  p_id: number,
+  user_id: number,
+  position: string,
+  to_user_id: number,
+) => {
+  await write_sql`
+  INSERT INTO inboxs (p_id, user_send_invite, user_receive_invite, position)
+  VALUES (
+  ${p_id},
+  ${user_id},
+  ${to_user_id},
+  ${position}
+  )
+  `;
+};
+
+export const isUserAlreadyGotInvite = async (
+  p_id: number,
+  to_user_id: number,
+) => {
+  return await read_sql`
+  SELECT 
+    inbox_id
+  FROM inboxs 
+  WHERE p_id = ${p_id} and user_receive_invite = ${to_user_id}
+  `;
 };

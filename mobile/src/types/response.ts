@@ -1,8 +1,17 @@
-import { InboxInvite, ProjectItemData, ProjectDetail } from "./data";
+import {
+  InboxInvite,
+  ProjectItemData,
+  ProjectDetail,
+  SearchUser,
+} from "./data";
 
 export interface BaseReponse {
   ok: boolean;
   msg: string;
+}
+
+export interface CommonResponse extends BaseReponse {
+  data: [];
 }
 
 export interface GoogleResigter extends BaseReponse {
@@ -44,6 +53,10 @@ export interface InviteDataList extends BaseReponse {
 
 export interface ResProjectDetail extends BaseReponse {
   data: [ProjectDetail];
+}
+
+export interface ResSearchUser extends BaseReponse {
+  data: SearchUser[];
 }
 
 // ======= error response type ============= //

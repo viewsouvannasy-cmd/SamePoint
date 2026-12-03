@@ -72,7 +72,10 @@ const Setting = () => {
             />
           </Pressable>
 
-          <Pressable className="bg-background-secondary-muted active:bg-border flex-row items-center justify-between px-4 py-3">
+          <Pressable
+            onPress={() => router.push("/(project)/add-members")}
+            className="bg-background-secondary-muted active:bg-border flex-row items-center justify-between px-4 py-3"
+          >
             <View className="flex-row items-center gap-3">
               <View className="flex h-6 w-6 items-center justify-center">
                 <Icon

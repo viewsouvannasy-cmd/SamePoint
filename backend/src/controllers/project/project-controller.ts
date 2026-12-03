@@ -10,6 +10,8 @@ import {
   writeUpdateArchiveProject,
   writeUpdateProject,
   readProjectDetail,
+  readUserToJoinProject,
+  isUserAlreadyGotInvite,
 } from "./project-query.js";
 import { writeNewMember } from "../../utils/query/insert.js";
 
@@ -26,8 +28,9 @@ import { findUserById } from "../../utils/query/findUser.js";
 import {
   archiveProjectSchema,
   createProjectSchema,
-  getProjectDetailDataSchema,
+  projectDetailCommonSchema,
   searchProjectSchema,
+  searchUserToJoinPorjectSchema,
   sendInvitationSchema,
 } from "../../validation/project/project-valid.js";
 import { getUserInfoSchema } from "../../validation/user-valid.js";
@@ -242,7 +245,7 @@ const getProjectDetailData = async (
   next: NextFunction,
 ) => {
   try {
-    const parse = getProjectDetailDataSchema.safeParse({
+    const parse = projectDetailCommonSchema.safeParse({
       ...req.body,
       p_id: Number(req.params.p_id),
     });
@@ -271,57 +274,6 @@ const getProjectDetailData = async (
       msg: "Get project detail success",
       data: [formatData],
     });
-  } catch (error) {
-    next(error);
-  }
-};
-
-// send project invitation
-const sendInvitation = async (
-  req: Request,
-  res: Response,
-  next: NextFunction,
-) => {
-  try {
-    const parse = sendInvitationSchema.safeParse({
-      ...req.body,
-      p_id: Number(req.params.p_id),
-    });
-
-    if (!parse.success) {
-      return res
-        .status(400)
-        .json({ ok: false, msg: parse.error.issues[0].message, data: [] });
-    }
-
-    const { user_id, p_id, position, to_user_id } = parse.data;
-
-    // check user is valid to send invite
-    const isOwner = await isProjectOwner(user_id, p_id);
-    if (!isOwner) {
-      return res.status(401).json({
-        ok: false,
-        msg: "You are not be able to edit this project",
-        data: [],
-      });
-    }
-
-    // check is to_user_id is exist in the database
-    const [isUserExist] = await findUserById(to_user_id);
-    if (!isUserExist || user_id === to_user_id) {
-      return res.status(401).json({
-        ok: false,
-        msg: "Invalid user id",
-        data: [],
-      });
-    }
-
-    // write invite to database
-    await writeNewInvite(p_id, user_id, position, to_user_id);
-
-    res
-      .status(200)
-      .json({ ok: false, msg: "Send invitation success", data: [] });
   } catch (error) {
     next(error);
   }
@@ -367,6 +319,110 @@ const updateProject = async (
   }
 };
 
+// this is use search for a user that not
+// already in the project to in the project
+const searchUserToJoinPorject = async (
+  req: Request,
+  res: Response,
+  next: NextFunction,
+) => {
+  try {
+    const parse = searchUserToJoinPorjectSchema.safeParse({
+      ...req.body,
+      p_id: Number(req.params.p_id),
+    });
+
+    if (!parse.success) {
+      return res
+        .status(400)
+        .json({ ok: false, msg: parse.error.issues[0].message, data: [] });
+    }
+
+    const { user_id, p_id, search } = parse.data;
+
+    if (search === "") {
+      return res
+        .status(200)
+        .json({ ok: true, msg: "Search success", data: [] });
+    }
+
+    // check user is avaliable to search
+    const isOwner = await isProjectOwner(user_id, p_id);
+    if (!isOwner) {
+      return res.status(401).json({
+        ok: false,
+        msg: "You are not be able to edit this project",
+        data: [],
+      });
+    }
+
+    const results = await readUserToJoinProject(p_id, search);
+
+    res.status(200).json({ ok: true, msg: "Search success", data: results });
+  } catch (error) {
+    next(error);
+  }
+};
+
+// send project invitation
+const sendInvitation = async (
+  req: Request,
+  res: Response,
+  next: NextFunction,
+) => {
+  try {
+    const parse = sendInvitationSchema.safeParse({
+      ...req.body,
+      p_id: Number(req.params.p_id),
+    });
+
+    if (!parse.success) {
+      return res
+        .status(400)
+        .json({ ok: false, msg: parse.error.issues[0].message, data: [] });
+    }
+
+    const { user_id, p_id, position, to_user_id } = parse.data;
+
+    // check user is valid to send invite
+    const isOwner = await isProjectOwner(user_id, p_id);
+    if (!isOwner) {
+      return res.status(401).json({
+        ok: false,
+        msg: "You are not be able to edit this project",
+        data: [],
+      });
+    }
+
+    // check is to_user_id is exist in the database
+    const [isUserExist] = await findUserById(to_user_id);
+    if (!isUserExist || user_id === to_user_id) {
+      return res.status(401).json({
+        ok: false,
+        msg: "Invalid user id",
+        data: [],
+      });
+    }
+
+    // check is already send invite to a user
+    const isAlreaySend = await isUserAlreadyGotInvite(p_id, to_user_id);
+    if (isAlreaySend.length > 0) {
+      return res
+        .status(400)
+        .json({ ok: false, msg: "ALREADY_GOT_INVITATION", data: [] });
+    }
+
+    // write invite to database
+    await writeNewInvite(p_id, user_id, position, to_user_id);
+
+    res
+      .status(200)
+      .json({ ok: false, msg: "Send invitation success", data: [] });
+  } catch (error) {
+    next(error);
+  }
+};
+
 export {
   createProject,
   getProjectList,
@@ -375,4 +431,5 @@ export {
   searchProject,
   sendInvitation,
   getProjectDetailData,
+  searchUserToJoinPorject,
 };

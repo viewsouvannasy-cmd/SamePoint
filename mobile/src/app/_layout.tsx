@@ -67,6 +67,13 @@ export default function RootLayout() {
             })}
           />
 
+          <Stack.Screen
+            name="(project)/add-members"
+            options={normalOptionHeader({
+              headerTitle: () => <ProjectHeaderSub title="Add members" />,
+            })}
+          />
+
           {/* ================== setting =================== */}
           <Stack.Screen
             name="(setting)"
