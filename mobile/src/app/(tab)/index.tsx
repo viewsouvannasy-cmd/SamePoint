@@ -1,5 +1,11 @@
 // library
-import { View, StatusBar, useColorScheme, TextInput } from "react-native";
+import {
+  View,
+  StatusBar,
+  useColorScheme,
+  TextInput,
+  RefreshControl,
+} from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import Animated, {
   clamp,
@@ -29,7 +35,7 @@ function Project() {
   const [inputSearch, setInputSearch] = useState("");
 
   // project data
-  const { data } = useGetProjectListDate();
+  const { data, refetch, isRefetching } = useGetProjectListDate();
 
   const { data: searchData } = useSearchProject(inputSearch);
 
@@ -44,6 +50,7 @@ function Project() {
       lastY.value = y;
     },
   });
+
   const searchStyle = useAnimatedStyle(() => ({
     transform: [{ translateY: translateY.value }],
     opacity: 1 + translateY.value / SEARCH_HRIGHT,
@@ -108,6 +115,17 @@ function Project() {
             renderItem={({ item }) => <ProjectItem item={item} />}
             scrollEventThrottle={16}
             onScroll={onScroll}
+            refreshControl={
+              <RefreshControl
+                refreshing={isRefetching}
+                onRefresh={() => {
+                  refetch();
+                }}
+                progressViewOffset={50}
+                tintColor={isDark ? "#fff" : "#000"}
+                colors={["#000"]}
+              />
+            }
           />
         ) : (
           <Animated.FlatList

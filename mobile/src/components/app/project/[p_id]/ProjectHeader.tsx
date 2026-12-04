@@ -28,9 +28,9 @@ export function ProjectHeader() {
       </View>
 
       <View className="flex-row items-center">
-        {data?.member_seeds?.map((seed, index) => {
+        {data?.member_seeds?.slice(0, 3).map((seed, index) => {
           return (
-            <View key={index} className="bg-background rounded-full p-1">
+            <View key={index} className="bg-background -ml-5 rounded-full p-1">
               <Avatar seed={seed} dark={isDark} size={33} ring={false} />
             </View>
           );

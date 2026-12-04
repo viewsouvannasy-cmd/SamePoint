@@ -35,6 +35,22 @@ const getProjectListData = async (
   }
 };
 
+const deleteProject = async (
+  isRetry = false,
+  { p_id }: { p_id: number },
+): Promise<void> => {
+  try {
+    const accessToken = getAccessToken();
+    await axios.delete(`${SERVER_HOST}/api/v1/project/${p_id}`, {
+      headers: { Authorization: `Bearer ${accessToken}` },
+    });
+  } catch (error) {
+    return await handleAccessTokenError(error, isRetry, () =>
+      deleteProject(true, { p_id }),
+    );
+  }
+};
+
 const searchProject = async (
   isRetry = false,
   { search }: { search: string },
@@ -168,6 +184,7 @@ const sendInvitation = async (
 
 export {
   getProjectListData,
+  deleteProject,
   searchProject,
   createProject,
   getPorjectDetai,

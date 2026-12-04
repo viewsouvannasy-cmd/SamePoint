@@ -87,4 +87,49 @@ const getInviteData = async (isRetry = false): Promise<InviteDataList> => {
   }
 };
 
-export { getUserData, getUserProfile, changeUserName, getInviteData };
+const acceptInvite = async (
+  isRetry = false,
+  { inbox_id, position }: { inbox_id: number; position: string },
+): Promise<void> => {
+  try {
+    const accessToken = getAccessToken();
+    await axios.post(
+      `${SERVER_HOST}/api/v1/user/invitation/${inbox_id}/accept`,
+      {
+        position,
+      },
+      { headers: { Authorization: `Bearer ${accessToken}` } },
+    );
+  } catch (error) {
+    return await handleAccessTokenError(error, isRetry, () =>
+      acceptInvite(true, { inbox_id, position }),
+    );
+  }
+};
+
+const declineInvite = async (
+  isRetry = false,
+  { inbox_id }: { inbox_id: number },
+): Promise<void> => {
+  try {
+    const accessToken = getAccessToken();
+    await axios.post(
+      `${SERVER_HOST}/api/v1/user/invitation/${inbox_id}/decline`,
+      {},
+      { headers: { Authorization: `Bearer ${accessToken}` } },
+    );
+  } catch (error) {
+    return await handleAccessTokenError(error, isRetry, () =>
+      declineInvite(true, { inbox_id }),
+    );
+  }
+};
+
+export {
+  getUserData,
+  getUserProfile,
+  changeUserName,
+  getInviteData,
+  acceptInvite,
+  declineInvite,
+};

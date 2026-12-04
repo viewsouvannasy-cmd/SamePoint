@@ -12,6 +12,10 @@ import {
   readProjectDetail,
   readUserToJoinProject,
   isUserAlreadyGotInvite,
+  removeProject,
+  removeAllProjectMembers,
+  removeAllProjectInboxs,
+  removeAllProjectTasks,
 } from "./project-query.js";
 import { writeNewMember } from "../../utils/query/insert.js";
 
@@ -117,36 +121,47 @@ const getProjectList = async (
   }
 };
 
-// const deleteProject = async (
-//   req: Request,
-//   res: Response,
-//   next: NextFunction,
-// ) => {
-//   try {
-//     const parse = numberId.safeParse(req.body.user_id);
+// delete project
+const deleteProject = async (
+  req: Request,
+  res: Response,
+  next: NextFunction,
+) => {
+  try {
+    const parse = projectDetailCommonSchema.safeParse({
+      ...req.body,
+      p_id: Number(req.params.p_id),
+    });
 
-//     if (!parse.success) {
-//       return res
-//         .status(400)
-//         .json({ ok: false, msg: parse.error.issues[0].message, data: [] });
-//     }
+    if (!parse.success) {
+      return res
+        .status(400)
+        .json({ ok: false, msg: parse.error.issues[0].message, data: [] });
+    }
 
-//     const user_id = parse.data;
-//     const { p_id } = req.params;
-//     const projectId = Number(p_id);
+    const { user_id, p_id } = parse.data;
 
-//     const isOwner = await isProjectOwner(user_id, projectId);
-//     if (!isOwner) {
-//       return res.status(401).json({
-//         ok: false,
-//         msg: "You are not be able to delete this project",
-//         data: [],
-//       });
-//     }
-//   } catch (error) {
-//     next(error);
-//   }
-// };
+    const isOwner = await isProjectOwner(user_id, p_id);
+    if (!isOwner) {
+      return res.status(401).json({
+        ok: false,
+        msg: "You are not be able to delete this project",
+        data: [],
+      });
+    }
+
+    await Promise.all([
+      removeProject(p_id),
+      removeAllProjectMembers(p_id),
+      removeAllProjectInboxs(p_id),
+      removeAllProjectTasks(p_id),
+    ]);
+
+    res.status(200).json({ ok: true, msg: "Delete project success", data: [] });
+  } catch (error) {
+    next(error);
+  }
+};
 
 // turn between archive and not archive
 const switchArchiveProject = async (
@@ -425,6 +440,7 @@ const sendInvitation = async (
 
 export {
   createProject,
+  deleteProject,
   getProjectList,
   updateProject,
   switchArchiveProject,

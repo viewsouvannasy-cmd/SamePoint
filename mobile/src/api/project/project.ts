@@ -4,6 +4,7 @@ import { useMutation, useQuery } from "@tanstack/react-query";
 // func
 import {
   createProject,
+  deleteProject,
   getPorjectDetai,
   getProjectListData,
   searchProject,
@@ -25,6 +26,15 @@ const useGetProjectListDate = () => {
   return useQuery({
     queryFn: () => getProjectListData(false),
     queryKey: PROJECT,
+  });
+};
+
+export const useDeleteProject = () => {
+  return useMutation<void, AxiosError<CommonResponse>, { p_id: number }>({
+    mutationFn: (varialbe) => deleteProject(false, varialbe),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: PROJECT });
+    },
   });
 };
 

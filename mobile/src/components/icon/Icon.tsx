@@ -14,6 +14,7 @@ import ChevronIcon from "./icon-list/ChevronIcon";
 import UnfoldIcon from "./icon-list/UnfoldIcon";
 import MembersIcon from "./icon-list/MembersIcon";
 import TickIcon from "./icon-list/TickIcon";
+import LogoutIcon from "./icon-list/LogoutIcon";
 
 // types
 import type { IconType } from "@/types/icon";
@@ -36,6 +37,7 @@ const icons = {
   unfold: UnfoldIcon,
   members: MembersIcon,
   tick: TickIcon,
+  logout: LogoutIcon,
 } satisfies Record<string, ComponentType<IconType>>;
 
 type IconName = keyof typeof icons;

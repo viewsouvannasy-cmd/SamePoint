@@ -7,17 +7,19 @@ import queryClient from "@/config/query-client";
 
 // func
 import {
+  acceptInvite,
   changeUserName,
+  declineInvite,
   getInviteData,
   getUserData,
   getUserProfile,
 } from "./user-func";
 
 // key
-import { USER } from "@/constants/key-query";
+import { PROJECT, USER } from "@/constants/key-query";
 
 // type
-import type { PostResError } from "@/types/response";
+import type { CommonResponse, PostResError } from "@/types/response";
 
 export const useGetUserData = () => {
   return useQuery({
@@ -46,5 +48,28 @@ export const useGetInviteData = () => {
   return useQuery({
     queryFn: () => getInviteData(false),
     queryKey: [...USER, "inbox-invite"],
+  });
+};
+
+export const useAcceptInvite = () => {
+  return useMutation<
+    void,
+    AxiosError<CommonResponse>,
+    { inbox_id: number; position: string }
+  >({
+    mutationFn: (variable) => acceptInvite(false, variable),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: PROJECT });
+      queryClient.invalidateQueries({ queryKey: [...USER, "inbox-invite"] });
+    },
+  });
+};
+
+export const useDeclinedInvite = () => {
+  return useMutation<void, AxiosError<CommonResponse>, { inbox_id: number }>({
+    mutationFn: (variable) => declineInvite(false, variable),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: [...USER, "inbox-invite"] });
+    },
   });
 };

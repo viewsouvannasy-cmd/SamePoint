@@ -15,10 +15,12 @@ export const changeUserNameSchema = z.object({
     .max(30, "Name must be at most 30 characters"),
 });
 
-export const acceptInviteSchema = z.object({
+export const InviteSchema = z.object({
   user_id: numberId,
   inbox_id: numberId,
-  p_id: numberId,
+});
+
+export const acceptInviteSchema = InviteSchema.extend({
   position: z
     .string({ error: "Position is required" })
     .trim()
