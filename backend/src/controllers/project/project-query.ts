@@ -20,6 +20,34 @@ export const writeNewProject = async (
     `) as { p_id: number }[];
 };
 
+export const removeProject = async (p_id: number) => {
+  await write_sql`
+  DELETE FROM projects 
+  WHERE p_id = ${p_id}
+  `;
+};
+
+export const removeAllProjectMembers = async (p_id: number) => {
+  await write_sql`
+  DELETE FROM members 
+  WHERE p_id = ${p_id}
+  `;
+};
+
+export const removeAllProjectTasks = async (p_id: number) => {
+  await write_sql`
+  DELETE FROM tasks 
+  WHERE p_id = ${p_id}
+  `;
+};
+
+export const removeAllProjectInboxs = async (p_id: number) => {
+  await write_sql`
+  DELETE FROM inboxs 
+  WHERE p_id = ${p_id}
+  `;
+};
+
 export const readProjectList = async (user_id: number) => {
   return (await read_sql`
     SELECT 

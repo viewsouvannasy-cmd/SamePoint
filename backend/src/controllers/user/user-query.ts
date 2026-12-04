@@ -57,21 +57,19 @@ export const getInviteData = async (user_id: number) => {
     INNER JOIN projects AS p 
         ON i.p_id = p.p_id
     WHERE user_receive_invite = ${user_id}
+    ORDER BY i.create_at DESC
     `) as InboxInvite[];
 };
 
-export const isUserGotInvite = async (
-  inbox_id: number,
-  user_id: number,
-): Promise<boolean> => {
-  const results = await read_sql`
+export const isUserGotInvite = async (inbox_id: number, user_id: number) => {
+  const results = (await read_sql`
   SELECT 
-  inbox_id
+  p_id
   FROM inboxs 
   WHERE inbox_id= ${inbox_id} AND user_receive_invite = ${user_id}
-  `;
+  `) as { p_id: number }[];
 
-  return results.length === 0;
+  return results;
 };
 
 export const updateInviteStatus = async (

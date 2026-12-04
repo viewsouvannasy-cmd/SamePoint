@@ -1,13 +1,33 @@
+// library
 import { View, Text, Pressable, useColorScheme } from "react-native";
 import { useRouter } from "expo-router";
 
 // components
 import Icon from "@/components/icon/Icon";
 
+// context
+import { useCurrentProjectDataHeader } from "@/context/currentProjectDataHeader";
+
+// api
+import { useDeleteProject } from "@/api/project/project";
+
 const Setting = () => {
   const colorScheme = useColorScheme();
   const isDark = colorScheme === "dark";
   const router = useRouter();
+
+  const { data } = useCurrentProjectDataHeader();
+
+  const { mutate } = useDeleteProject();
+
+  const handleDeleteProject = () => {
+    if (!data) return;
+    router.replace("/(tab)");
+    mutate({
+      p_id: data?.p_id,
+    });
+  };
+
   return (
     <View className="bg-background flex-1 gap-5 p-5">
       <View className="gap-2">
@@ -73,8 +93,11 @@ const Setting = () => {
           </Pressable>
 
           <Pressable
-            onPress={() => router.push("/(project)/add-members")}
-            className="bg-background-secondary-muted active:bg-border flex-row items-center justify-between px-4 py-3"
+            onPress={() => {
+              if (!data?.is_owner) return;
+              router.push("/(project)/add-members");
+            }}
+            className={`bg-background-secondary-muted flex-row items-center justify-between px-4 py-3 ${data?.is_owner ? "active:bg-border" : ""} ${data?.is_owner ? "opacity-100" : "opacity-35"} `}
           >
             <View className="flex-row items-center gap-3">
               <View className="flex h-6 w-6 items-center justify-center">
@@ -109,21 +132,34 @@ const Setting = () => {
           DANGER ZONE
         </Text>
         <View className="bg-border gap-px overflow-hidden rounded-3xl">
-          <Pressable className="bg-background-secondary-muted active:bg-border flex-row items-center justify-between px-4 py-3">
+          <Pressable
+            onPress={handleDeleteProject}
+            className="bg-background-secondary-muted active:bg-border flex-row items-center justify-between px-4 py-3"
+          >
             <View className="flex-row items-center gap-3">
               <View className="flex h-6 w-6 items-center justify-center">
-                <Icon
-                  name="trash"
-                  size={21}
-                  color={isDark ? "#a72d27" : "#d93025"}
-                />
+                {data?.is_owner ? (
+                  <Icon
+                    name="trash"
+                    size={21}
+                    color={isDark ? "#a72d27" : "#d93025"}
+                  />
+                ) : (
+                  <Icon
+                    name="logout"
+                    size={21}
+                    color={isDark ? "#a72d27" : "#d93025"}
+                  />
+                )}
               </View>
               <View>
                 <Text className="text-error text-lg font-medium">
-                  Delete project
+                  {data?.is_owner ? "Delete project" : "Leave project"}
                 </Text>
                 <Text className="text-foreground-secondary text-sm">
-                  This is for admin
+                  {data?.is_owner
+                    ? "This is for admin"
+                    : "You will lose to access chat and tasks"}
                 </Text>
               </View>
             </View>

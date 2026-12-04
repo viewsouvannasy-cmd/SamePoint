@@ -10,11 +10,13 @@ import {
   sendInvitation,
   getProjectDetailData,
   searchUserToJoinPorject,
+  deleteProject,
 } from "../controllers/project/project-controller.js";
 
 const route = Router();
 
 route.get("/", getProjectList);
+
 route.post("/", createProject);
 route.post("/search", searchProject);
 
@@ -26,5 +28,7 @@ route.post("/:p_id/invitation", sendInvitation);
 
 route.put("/:p_id", updateProject);
 route.put("/:p_id/archive", switchArchiveProject);
+
+route.delete("/:p_id", deleteProject);
 
 export default route;

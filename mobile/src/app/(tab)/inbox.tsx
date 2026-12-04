@@ -1,21 +1,28 @@
 // library
-import { View, StatusBar, useColorScheme, Text } from "react-native";
+import {
+  View,
+  StatusBar,
+  useColorScheme,
+  Text,
+  RefreshControl,
+} from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import Animated from "react-native-reanimated";
 
 // components
 import { Header } from "@/components/app/Header";
-import Animated from "react-native-reanimated";
+import InboxItem from "@/components/app/inbox/InboxItem";
 
 //  api
 import { useGetInviteData } from "@/api/user/user";
-import InboxItem from "@/components/app/inbox/InboxItem";
 
 function Inbox() {
   const colorScheme = useColorScheme();
   const isDark = colorScheme === "dark";
   const insets = useSafeAreaInsets();
 
-  const { data } = useGetInviteData();
+  const { data, refetch, isRefetching } = useGetInviteData();
+
   const inboxData = data?.data;
 
   return (
@@ -35,7 +42,7 @@ function Inbox() {
         <Text className="text-foreground-secondary">
           {inboxData?.length === 0
             ? "No invite."
-            : "3 pending projects invites"}
+            : `${inboxData?.filter((item) => item.status === "pending").length} pending projects invites`}
         </Text>
       </View>
 
@@ -45,6 +52,16 @@ function Inbox() {
         keyExtractor={(item) => String(item.inbox_id)}
         renderItem={({ item }) => <InboxItem item={item} />}
         contentInsetAdjustmentBehavior="automatic"
+        refreshControl={
+          <RefreshControl
+            refreshing={isRefetching}
+            onRefresh={() => {
+              refetch();
+            }}
+            tintColor={isDark ? "#fff" : "#000"}
+            colors={["#000"]}
+          />
+        }
       />
     </View>
   );

@@ -14,6 +14,7 @@ import {
   getUserInfoSchema,
   changeUserNameSchema,
   acceptInviteSchema,
+  InviteSchema,
 } from "../../validation/user-valid.js";
 
 // types
@@ -143,7 +144,10 @@ const acceptInvite = async (
   next: NextFunction,
 ) => {
   try {
-    const parse = acceptInviteSchema.safeParse(req.body);
+    const parse = acceptInviteSchema.safeParse({
+      ...req.body,
+      inbox_id: Number(req.params.inbox_id),
+    });
 
     if (!parse.success) {
       return res
@@ -151,10 +155,10 @@ const acceptInvite = async (
         .json({ ok: false, msg: parse.error.issues[0].message, data: [] });
     }
 
-    const { user_id, inbox_id, p_id, position } = parse.data;
+    const { user_id, inbox_id, position } = parse.data;
 
     // check user is got the invite
-    const isGotInvite = await isUserGotInvite(inbox_id, user_id);
+    const [isGotInvite] = await isUserGotInvite(inbox_id, user_id);
     if (!isGotInvite) {
       return res
         .status(401)
@@ -165,10 +169,47 @@ const acceptInvite = async (
     // and add user to be member in the project
     await Promise.all([
       updateInviteStatus(inbox_id, "accepted"),
-      writeNewMember(p_id, user_id, position, false),
+      writeNewMember(isGotInvite.p_id, user_id, position, false),
     ]);
 
     res.status(201).json({ ok: true, msg: "accept invited success", data: [] });
+  } catch (error) {
+    next(error);
+  }
+};
+
+const declineInvite = async (
+  req: Request,
+  res: Response,
+  next: NextFunction,
+) => {
+  try {
+    const parse = InviteSchema.safeParse({
+      ...req.body,
+
+      inbox_id: Number(req.params.inbox_id),
+    });
+
+    if (!parse.success) {
+      return res
+        .status(400)
+        .json({ ok: false, msg: parse.error.issues[0].message, data: [] });
+    }
+    const { user_id, inbox_id } = parse.data;
+
+    // check user is got the invite
+    const [isGotInvite] = await isUserGotInvite(inbox_id, user_id);
+    if (!isGotInvite) {
+      return res
+        .status(401)
+        .json({ ok: false, msg: "Invalid invitation", data: [] });
+    }
+
+    await updateInviteStatus(inbox_id, "declined");
+
+    res
+      .status(201)
+      .json({ ok: true, msg: "declined invited success", data: [] });
   } catch (error) {
     next(error);
   }
@@ -179,5 +220,6 @@ export {
   getUserProfile,
   changeUserName,
   acceptInvite,
+  declineInvite,
   getInvitation,
 };

@@ -14,7 +14,7 @@ interface ProjectGeneralProps {
   setInputProjectName: (param: string) => void;
   inputDescribe: string;
   setInputDescribe: (param: string) => void;
-  type: "create" | "update";
+  type: "create" | "general";
   is_owner: boolean;
 }
 
@@ -28,6 +28,7 @@ export function ProjectGeneral({
   inputDescribe,
   setInputDescribe,
   type,
+  is_owner,
 }: ProjectGeneralProps) {
   const colorScheme = useColorScheme();
   const isDark = colorScheme === "dark";
@@ -58,6 +59,7 @@ export function ProjectGeneral({
               paddingRight: 14,
               color: isDark ? "#ffffff" : "#000000",
             }}
+            readOnly={!is_owner}
             placeholderTextColor="rgb(120,120,120)"
             onFocus={() => setErrorResponse(null)}
             onChangeText={setInputProjectName}
@@ -90,37 +92,42 @@ export function ProjectGeneral({
               paddingRight: 14,
               color: isDark ? "#ffffff" : "#000000",
             }}
+            readOnly={!is_owner}
             textAlignVertical="top"
             placeholderTextColor="rgb(120,120,120)"
             onChangeText={setInputDescribe}
             value={inputDescribe}
             className="bg-background-muted min-h-[150px] rounded-xl border border-transparent focus:border-blue-500"
           />
-          <Text className="text-foreground-secondary">
-            Optional. You can edit this later.
-          </Text>
+          {is_owner && (
+            <Text className="text-foreground-secondary">
+              Optional. You can edit this later.
+            </Text>
+          )}
         </View>
       </View>
 
-      <Pressable
-        onPress={func}
-        disabled={isPending}
-        className={`bg-background-inverse mb-4 h-14 flex-row items-center justify-center-safe gap-2 rounded-full ${isPending ? "" : "active:opacity-75"}`}
-      >
-        {!isPending ? (
-          <Text className="text-foreground-inverse text-lg">
-            {type === "create" ? "Create" : "Save"}
-          </Text>
-        ) : (
-          <LoadingDots
-            count={4}
-            size={6}
-            spacing={4}
-            color={colorScheme === "dark" ? "#000" : "#fff"}
-            variant="fade"
-          />
-        )}
-      </Pressable>
+      {is_owner && (
+        <Pressable
+          onPress={func}
+          disabled={isPending}
+          className={`bg-background-inverse mb-4 h-14 flex-row items-center justify-center-safe gap-2 rounded-full ${isPending ? "" : "active:opacity-75"}`}
+        >
+          {!isPending ? (
+            <Text className="text-foreground-inverse text-lg">
+              {type === "create" ? "Create" : "Save"}
+            </Text>
+          ) : (
+            <LoadingDots
+              count={4}
+              size={6}
+              spacing={4}
+              color={colorScheme === "dark" ? "#000" : "#fff"}
+              variant="fade"
+            />
+          )}
+        </Pressable>
+      )}
     </View>
   );
 }
