@@ -36,5 +36,13 @@ export function renderProjectScreen(isDark: boolean) {
         headerTitle: () => <ProjectHeaderSub title="Add members" />,
       })}
     />,
+
+    <Stack.Screen
+      key="members"
+      name="(project)/(members)"
+      options={normalOptionHeader(isDark, {
+        headerTitle: () => <ProjectHeaderSub title="Members & roles" />,
+      })}
+    />,
   ];
 }

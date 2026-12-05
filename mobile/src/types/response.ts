@@ -3,6 +3,7 @@ import {
   ProjectItemData,
   ProjectDetail,
   SearchUser,
+  ProjectMembers,
 } from "./data";
 
 export interface BaseReponse {
@@ -57,6 +58,10 @@ export interface ResProjectDetail extends BaseReponse {
 
 export interface ResSearchUser extends BaseReponse {
   data: SearchUser[];
+}
+
+export interface ResProjectMembers extends BaseReponse {
+  data: ProjectMembers[];
 }
 
 // ======= error response type ============= //

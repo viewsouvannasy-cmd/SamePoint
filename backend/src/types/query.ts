@@ -46,3 +46,10 @@ export interface ProjectDetail {
   is_owner: boolean;
   avatar_seed: string;
 }
+
+export interface ProjectMembers {
+  m_id: number;
+  user_name: string;
+  avatar_seed: string;
+  position: string;
+}
