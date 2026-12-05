@@ -10,6 +10,7 @@ import { useCurrentProjectDataHeader } from "@/context/currentProjectDataHeader"
 
 // api
 import { useDeleteProject } from "@/api/project/project";
+import { useLeaveProject } from "@/api/project/member/member";
 
 const Setting = () => {
   const colorScheme = useColorScheme();
@@ -18,12 +19,21 @@ const Setting = () => {
 
   const { data } = useCurrentProjectDataHeader();
 
-  const { mutate } = useDeleteProject();
+  const { mutate: deleteProject } = useDeleteProject();
+  const { mutate: leaveProject } = useLeaveProject();
 
   const handleDeleteProject = () => {
     if (!data) return;
     router.replace("/(tab)");
-    mutate({
+    deleteProject({
+      p_id: data?.p_id,
+    });
+  };
+
+  const handleLeaveProject = () => {
+    if (!data) return;
+    router.replace("/(tab)");
+    leaveProject({
       p_id: data?.p_id,
     });
   };
@@ -133,7 +143,7 @@ const Setting = () => {
         </Text>
         <View className="bg-border gap-px overflow-hidden rounded-3xl">
           <Pressable
-            onPress={handleDeleteProject}
+            onPress={data?.is_owner ? handleDeleteProject : handleLeaveProject}
             className="bg-background-secondary-muted active:bg-border flex-row items-center justify-between px-4 py-3"
           >
             <View className="flex-row items-center gap-3">
