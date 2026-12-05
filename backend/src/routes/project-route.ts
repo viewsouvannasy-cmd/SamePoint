@@ -12,6 +12,11 @@ import {
   searchUserToJoinPorject,
   deleteProject,
 } from "../controllers/project/project-controller.js";
+import {
+  getProjectMembers,
+  leaveProject,
+  searchMembers,
+} from "../controllers/project/members/member-controller.js";
 
 const route = Router();
 
@@ -30,5 +35,12 @@ route.put("/:p_id", updateProject);
 route.put("/:p_id/archive", switchArchiveProject);
 
 route.delete("/:p_id", deleteProject);
+
+// member
+route.get("/:p_id/member", getProjectMembers);
+
+route.post("/:p_id/member/search", searchMembers);
+
+route.delete("/:p_id/member", leaveProject);
 
 export default route;

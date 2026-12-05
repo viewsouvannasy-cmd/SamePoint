@@ -91,20 +91,30 @@ const AddMembers = () => {
           </Text>
 
           {!selectUser ? (
-            <TextInput
-              placeholder="Search by username"
-              className={`bg-background-muted text-foreground rounded-xl border border-transparent focus:border-blue-500`}
-              placeholderTextColor="rgb(120,120,120)"
-              maxLength={30}
-              style={{
-                paddingTop: 14,
-                paddingBottom: 14,
-                paddingLeft: 14,
-                paddingRight: 50,
-              }}
-              onChangeText={setInputSearch}
-              value={inputSearch}
-            />
+            <View className="justify-center">
+              <View className="absolute z-100 h-10 w-10 items-center justify-center pl-2">
+                <Icon
+                  name="search"
+                  size={20}
+                  strokeWidth={4}
+                  color="rgb(120,120,120)"
+                />
+              </View>
+              <TextInput
+                placeholder="Search by username"
+                className="text-foreground bg-background-muted rounded-full border border-transparent focus:border-blue-500"
+                placeholderTextColor="rgb(120,120,120)"
+                maxLength={30}
+                style={{
+                  paddingTop: 14,
+                  paddingBottom: 14,
+                  paddingLeft: 40,
+                  paddingRight: 50,
+                }}
+                onChangeText={setInputSearch}
+                value={inputSearch}
+              />
+            </View>
           ) : (
             <View className="bg-background-muted flex-row items-center justify-between gap-2 rounded-3xl p-4">
               <View className="min-w-0 flex-1 flex-row items-center gap-3">
@@ -172,7 +182,7 @@ const AddMembers = () => {
               className={`items-center ${inputSearch.length > 0 && "mt-3"}`}
             >
               {inputSearch.length > 0 && !isLoading && (
-                <Text>Not found user</Text>
+                <Text className="text-foreground">Not found user</Text>
               )}
             </View>
           )}

@@ -30,7 +30,7 @@ const General = () => {
       setInputProjectName={setInputProjectName}
       inputDescribe={inputDescribe}
       setInputDescribe={setInputDescribe}
-      type="update"
+      type="general"
       is_owner={data?.is_owner ?? false}
     />
   );
