@@ -1,14 +1,14 @@
 import { View, Text, useColorScheme, Platform } from "react-native";
 
 // context
-import { useCurrentProjectDataHeader } from "@/context/currentProjectDataHeader";
+import { useCurrentMember } from "@/context/useCurrentMember";
 
 import Avatar from "@/components/avatar/Avatar";
 
 export function ProjectHeader() {
   const colorScheme = useColorScheme();
   const isDark = colorScheme === "dark";
-  const { data } = useCurrentProjectDataHeader();
+  const { data } = useCurrentMember();
 
   return (
     <View

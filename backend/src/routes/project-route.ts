@@ -13,6 +13,9 @@ import {
   deleteProject,
 } from "../controllers/project/project-controller.js";
 import {
+  changeMemberPosition,
+  deleteMember,
+  getMemberDetail,
   getProjectMembers,
   leaveProject,
   searchMembers,
@@ -38,9 +41,13 @@ route.delete("/:p_id", deleteProject);
 
 // member
 route.get("/:p_id/member", getProjectMembers);
+route.get("/:p_id/member/:m_id", getMemberDetail);
 
 route.post("/:p_id/member/search", searchMembers);
 
+route.put("/:p_id/member/:m_id/position", changeMemberPosition);
+
 route.delete("/:p_id/member", leaveProject);
+route.delete("/:p_id/member/:m_id", deleteMember);
 
 export default route;

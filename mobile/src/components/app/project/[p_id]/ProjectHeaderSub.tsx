@@ -1,14 +1,14 @@
 import { View, Text, Platform } from "react-native";
 
 // content
-import { useCurrentProjectDataHeader } from "@/context/currentProjectDataHeader";
+import { useCurrentMember } from "@/context/useCurrentMember";
 
 interface ProjectHeaderSubProps {
   title: string;
 }
 
 export function ProjectHeaderSub({ title }: ProjectHeaderSubProps) {
-  const { data } = useCurrentProjectDataHeader();
+  const { data } = useCurrentMember();
   return (
     <View
       className={`flex-1 flex-row items-center justify-between gap-3 ${Platform.OS === "ios" ? "pr-3.5" : "pr-1"}`}

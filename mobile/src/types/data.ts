@@ -33,6 +33,7 @@ export interface InboxInvite {
 
 export interface ProjectDetail {
   p_id: number;
+  m_id: number;
   describe: string;
   project_name: string;
   is_owner: boolean;
@@ -50,4 +51,11 @@ export interface ProjectMembers {
   user_name: string;
   avatar_seed: string;
   position: string;
+}
+export interface MemberDetail {
+  m_id: number;
+  user_name: string;
+  avatar_seed: string;
+  position: string;
+  create_at: Date;
 }
