@@ -1,7 +1,14 @@
 import { useMutation, useQuery } from "@tanstack/react-query";
 
 // func
-import { getProjectMembers, leaveProject, searchMembers } from "./member-func";
+import {
+  changeMemberPosition,
+  deleteMember,
+  getMemberDetail,
+  getProjectMembers,
+  leaveProject,
+  searchMembers,
+} from "./member-func";
 
 // config
 import queryClient from "@/config/query-client";
@@ -10,13 +17,13 @@ import queryClient from "@/config/query-client";
 import { PROJECT } from "@/constants/key-query";
 
 // type
-import type { CommonResponse } from "@/types/response";
+import type { CommonResponse, PostResError } from "@/types/response";
 import type { AxiosError } from "axios";
 
 const useGetProjectMembers = (p_id: number | undefined) => {
   return useQuery({
     queryFn: () => getProjectMembers(false, { p_id }),
-    queryKey: [...PROJECT, p_id, "members"],
+    queryKey: [p_id, "members"],
     enabled: p_id !== undefined,
   });
 };
@@ -24,7 +31,7 @@ const useGetProjectMembers = (p_id: number | undefined) => {
 const useSearchMembers = (p_id: number | undefined, search: string) => {
   return useQuery({
     queryFn: () => searchMembers(false, { p_id, search }),
-    queryKey: [...PROJECT, p_id, "members", search],
+    queryKey: [p_id, "members", search],
     enabled: p_id !== undefined,
   });
 };
@@ -38,4 +45,52 @@ const useLeaveProject = () => {
   });
 };
 
-export { useLeaveProject, useGetProjectMembers, useSearchMembers };
+const useGetMemberDetail = (
+  p_id: number | undefined,
+  m_id: number | undefined,
+) => {
+  return useQuery({
+    queryFn: () => getMemberDetail(false, { p_id, m_id }),
+    queryKey: [p_id, "members", m_id],
+    enabled: p_id !== undefined && m_id !== undefined,
+  });
+};
+
+const useChangeMemberPosition = () => {
+  return useMutation<
+    void,
+    AxiosError<PostResError>,
+    {
+      p_id: number;
+      m_id: number;
+      new_position: string;
+    }
+  >({
+    mutationFn: (variable) => changeMemberPosition(false, variable),
+    onSuccess: (_, variable) => {
+      queryClient.invalidateQueries({
+        queryKey: [variable.p_id, "members", variable.m_id],
+      });
+    },
+  });
+};
+
+const useDeleteMember = () => {
+  return useMutation<void, void, { p_id: number; m_id: number }>({
+    mutationFn: (variable) => deleteMember(false, variable),
+    onSuccess: (_, variable) => {
+      queryClient.invalidateQueries({
+        queryKey: [variable.p_id, "members"],
+      });
+    },
+  });
+};
+
+export {
+  useLeaveProject,
+  useGetProjectMembers,
+  useSearchMembers,
+  useGetMemberDetail,
+  useChangeMemberPosition,
+  useDeleteMember,
+};

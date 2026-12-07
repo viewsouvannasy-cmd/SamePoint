@@ -4,7 +4,7 @@ import { useLocalSearchParams } from "expo-router";
 import { useEffect } from "react";
 
 // context
-import { useCurrentProjectDataHeader } from "@/context/currentProjectDataHeader";
+import { useCurrentMember } from "@/context/useCurrentMember";
 
 // api
 import { useGetPorjectDetailPartHeader } from "@/api/project/project";
@@ -19,7 +19,7 @@ export default function Layout() {
 
   const { data } = useGetPorjectDetailPartHeader(Number(p_id));
 
-  const { setCurrentProjectData } = useCurrentProjectDataHeader();
+  const { setCurrentProjectData } = useCurrentMember();
 
   useEffect(() => {
     if (!data) return;

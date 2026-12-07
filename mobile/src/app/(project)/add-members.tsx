@@ -17,7 +17,7 @@ import SipnnerLoad from "@/components/load-state/SipnnerLoad";
 import LoadingDots from "@/components/load-state/LoadingDots";
 
 // context
-import { useCurrentProjectDataHeader } from "@/context/currentProjectDataHeader";
+import { useCurrentMember } from "@/context/useCurrentMember";
 
 // api
 import {
@@ -39,7 +39,7 @@ const AddMembers = () => {
   const [inputSearch, setInputSearch] = useState("");
   const [inputRole, setInputRole] = useState("");
 
-  const { data } = useCurrentProjectDataHeader();
+  const { data } = useCurrentMember();
 
   const [isSuccess, setIsSuccess] = useState(false);
 

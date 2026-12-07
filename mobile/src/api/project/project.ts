@@ -10,6 +10,7 @@ import {
   searchProject,
   searchUserToJoinProject,
   sendInvitation,
+  updateProject,
 } from "./project-func";
 
 // config
@@ -19,7 +20,7 @@ import queryClient from "@/config/query-client";
 import { PROJECT } from "@/constants/key-query";
 
 // type
-import type { AxiosError } from "axios";
+import { AxiosError } from "axios";
 import type { CommonResponse, PostResError } from "@/types/response";
 
 const useGetProjectListDate = () => {
@@ -65,6 +66,19 @@ const useGetPorjectDetailPartHeader = (p_id: number) => {
   });
 };
 
+const useUpdateProject = () => {
+  return useMutation<
+    void,
+    AxiosError<PostResError>,
+    { p_id: number; project_name: string; describe: string }
+  >({
+    mutationFn: (variable) => updateProject(false, variable),
+    onSuccess: (_, variable) => {
+      queryClient.invalidateQueries({ queryKey: [...PROJECT, variable.p_id] });
+    },
+  });
+};
+
 const useSearchUserToJoinProject = (
   p_id: number | undefined,
   search: string,
@@ -93,6 +107,7 @@ export {
   useCreateProject,
   useSearchProject,
   useGetPorjectDetailPartHeader,
+  useUpdateProject,
   useSearchUserToJoinProject,
   useSendInvitation,
 };

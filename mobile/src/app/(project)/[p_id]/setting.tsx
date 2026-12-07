@@ -6,7 +6,7 @@ import { useRouter } from "expo-router";
 import Icon from "@/components/icon/Icon";
 
 // context
-import { useCurrentProjectDataHeader } from "@/context/currentProjectDataHeader";
+import { useCurrentMember } from "@/context/useCurrentMember";
 
 // api
 import { useDeleteProject } from "@/api/project/project";
@@ -17,7 +17,7 @@ const Setting = () => {
   const isDark = colorScheme === "dark";
   const router = useRouter();
 
-  const { data } = useCurrentProjectDataHeader();
+  const { data } = useCurrentMember();
 
   const { mutate: deleteProject } = useDeleteProject();
   const { mutate: leaveProject } = useLeaveProject();

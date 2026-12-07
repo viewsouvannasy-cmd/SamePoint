@@ -99,6 +99,34 @@ const createProject = async (
   }
 };
 
+const updateProject = async (
+  isRetry = false,
+  {
+    p_id,
+    project_name,
+    describe,
+  }: { p_id: number; project_name: string; describe: string },
+): Promise<void> => {
+  try {
+    const accessToken = getAccessToken();
+    await axios.put(
+      `${SERVER_HOST}/api/v1/project/${p_id}`,
+      { project_name, describe },
+      { headers: { Authorization: `Bearer ${accessToken}` } },
+    );
+  } catch (error) {
+    if (isAxiosError(error) && error.response) {
+      if (error.status === 400) {
+        throw error;
+      }
+    }
+
+    return await handleAccessTokenError(error, isRetry, () =>
+      updateProject(true, { p_id, project_name, describe }),
+    );
+  }
+};
+
 const getPorjectDetai = async (
   isRetry = false,
   { p_id }: { p_id: number },
@@ -187,6 +215,7 @@ export {
   deleteProject,
   searchProject,
   createProject,
+  updateProject,
   getPorjectDetai,
   searchUserToJoinProject,
   sendInvitation,

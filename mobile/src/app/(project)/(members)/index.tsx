@@ -13,7 +13,7 @@ import Icon from "@/components/icon/Icon";
 import { MemberItem } from "@/components/app/project/member/MemberItem";
 
 // context
-import { useCurrentProjectDataHeader } from "@/context/currentProjectDataHeader";
+import { useCurrentMember } from "@/context/useCurrentMember";
 
 // api
 import {
@@ -27,7 +27,7 @@ const Members = () => {
   const isDark = colorScheme === "dark";
   const [inputSearch, setInputSearch] = useState("");
 
-  const { data } = useCurrentProjectDataHeader();
+  const { data } = useCurrentMember();
 
   const {
     data: membersData,
@@ -99,7 +99,7 @@ const Members = () => {
               />
             ) : (
               <View className="mt-2 items-center">
-                <Text className="text-foreground">No user found</Text>
+                <Text className="text-foreground">No member found</Text>
               </View>
             )
           ) : (

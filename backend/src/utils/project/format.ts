@@ -104,6 +104,7 @@ function isThenMoreEightMinAgo(time: Date) {
 export function formatProjectDetail(user_id: number, data: ProjectDetail[]) {
   const results: Partial<{
     p_id: number;
+    m_id: number;
     project_name: string;
     describe: string;
     is_owner: boolean;
@@ -117,6 +118,7 @@ export function formatProjectDetail(user_id: number, data: ProjectDetail[]) {
   data.forEach((item) => {
     if (user_id === item.user_id) {
       results.is_owner = item.is_owner;
+      results.m_id = item.m_id;
     }
     if (results.member_seeds === undefined) {
       results.member_seeds = [];
