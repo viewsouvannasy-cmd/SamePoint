@@ -61,7 +61,7 @@ const Member = () => {
   };
 
   const handleDeleteMember = () => {
-    if (!m_id || !currentMember) {
+    if (!m_id || !currentMember || isPendingDeleteMember) {
       return;
     }
 
@@ -159,7 +159,8 @@ const Member = () => {
       {currentMember?.is_owner && memberData?.m_id !== currentMember?.m_id && (
         <Pressable
           onPress={handleDeleteMember}
-          className={`bg-error-muted mb-4 h-14 flex-row items-center justify-center-safe gap-2 rounded-full px-5`}
+          disabled={isPendingDeleteMember}
+          className="bg-error-muted mb-4 h-14 flex-row items-center justify-center-safe gap-2 rounded-full px-5"
         >
           {!isPendingDeleteMember ? (
             <Text className="text-error font-semibold">Remove member</Text>
