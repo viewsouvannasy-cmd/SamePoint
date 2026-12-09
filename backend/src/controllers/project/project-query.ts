@@ -1,6 +1,7 @@
 import { read_sql, write_sql } from "../../configs/database.js";
 import type {
   ProjectData,
+  ProjectDetail,
   TaskDate,
   TotalEachState,
 } from "../../types/query.js";
@@ -19,6 +20,34 @@ export const writeNewProject = async (
     `) as { p_id: number }[];
 };
 
+export const removeProject = async (p_id: number) => {
+  await write_sql`
+  DELETE FROM projects 
+  WHERE p_id = ${p_id}
+  `;
+};
+
+export const removeAllProjectMembers = async (p_id: number) => {
+  await write_sql`
+  DELETE FROM members 
+  WHERE p_id = ${p_id}
+  `;
+};
+
+export const removeAllProjectTasks = async (p_id: number) => {
+  await write_sql`
+  DELETE FROM tasks 
+  WHERE p_id = ${p_id}
+  `;
+};
+
+export const removeAllProjectInboxs = async (p_id: number) => {
+  await write_sql`
+  DELETE FROM inboxs 
+  WHERE p_id = ${p_id}
+  `;
+};
+
 export const readProjectList = async (user_id: number) => {
   return (await read_sql`
     SELECT 
@@ -30,7 +59,8 @@ export const readProjectList = async (user_id: number) => {
                 SELECT 
                   p_id
                 FROM members 
-                WHERE user_id = ${user_id}
+                WHERE user_id = ${user_id} 
+                  AND is_archive_project = ${false}
                 )
     ORDER BY create_at DESC
     LIMIT 5
@@ -113,6 +143,46 @@ export const writeUpdateProject = async (
     `;
 };
 
+export const readArchiveProject = async (user_id: number) => {
+  return (await read_sql`
+  SELECT
+    p_id,
+    project_name,
+    describe
+  FROM projects 
+  WHERE p_id IN (
+                SELECT 
+                p_id 
+                FROM members 
+                WHERE user_id = ${user_id}
+                  AND is_archive_project = ${true}
+                )
+
+  `) as ProjectData[];
+};
+
+export const readSearchArchiveProject = async (
+  user_id: number,
+  search: string,
+) => {
+  return (await read_sql`
+  SELECT
+    p_id,
+    project_name,
+    describe
+  FROM projects 
+  WHERE LOWER(project_name) LIKE '%' || ${search} || '%' 
+    AND p_id IN (
+                SELECT 
+                p_id 
+                FROM members 
+                WHERE user_id = ${user_id}
+                  AND is_archive_project = ${true}
+                )
+
+  `) as ProjectData[];
+};
+
 export const writeUpdateArchiveProject = async (
   m_id: number,
   archive: boolean,
@@ -136,7 +206,77 @@ export const searchProjectList = async (user_id: number, search: string) => {
                 SELECT 
                   p_id
                 FROM members 
-                WHERE user_id = ${user_id}
+                WHERE user_id = ${user_id} 
+                  AND is_archive_project = ${false}
                 )
   `) as ProjectData[];
+};
+
+// ===== project detail ======== //
+
+export const readProjectDetail = async (p_id: number) => {
+  return (await read_sql`
+  SELECT 
+    p.p_id,
+    m.m_id,
+    p.project_name,
+    p.describe,
+    u.user_id,
+    m.is_owner,
+    m.is_archive_project,
+    u.avatar_seed
+  FROM projects AS p
+  INNER JOIN members AS m
+    ON p.p_id = m.p_id 
+  INNER JOIN users AS u 
+    ON m.user_id = u.user_id
+  WHERE p.p_id = ${p_id}
+  `) as ProjectDetail[];
+};
+
+export const readUserToJoinProject = async (p_id: number, search: string) => {
+  return (await read_sql`
+  SELECT
+    user_id,
+    user_name,
+    avatar_seed
+  FROM users
+  WHERE LOWER(user_name) LIKE '%' || ${search} || '%' 
+    AND user_id not in (
+                    SELECT 
+                      user_id 
+                    FROM members 
+                    WHERE p_id = ${p_id}
+                  )
+        
+  `) as { user_id: number; user_name: string; avatar_seed: string }[];
+};
+
+export const writeNewInvite = async (
+  p_id: number,
+  user_id: number,
+  position: string,
+  to_user_id: number,
+) => {
+  await write_sql`
+  INSERT INTO inboxs (p_id, user_send_invite, user_receive_invite, position)
+  VALUES (
+  ${p_id},
+  ${user_id},
+  ${to_user_id},
+  ${position}
+  )
+  `;
+};
+
+export const isUserAlreadyGotInvite = async (
+  p_id: number,
+  to_user_id: number,
+) => {
+  return await read_sql`
+  SELECT 
+    inbox_id
+  FROM inboxs 
+  WHERE p_id = ${p_id} and user_receive_invite = ${to_user_id}
+  `;
 };

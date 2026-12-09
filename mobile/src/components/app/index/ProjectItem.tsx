@@ -1,5 +1,6 @@
 // library
-import { View, Text, useColorScheme } from "react-native";
+import { View, Text, useColorScheme, Pressable } from "react-native";
+import { useRouter } from "expo-router";
 
 // components
 
@@ -19,6 +20,8 @@ export function ProjectItem({ item }: ProjectItemProps) {
   const colorScheme = useColorScheme();
   const isDark = colorScheme === "dark";
 
+  const router = useRouter();
+
   const isAllEmpty =
     item.new_task.data.length +
       item.in_review.data.length +
@@ -35,7 +38,15 @@ export function ProjectItem({ item }: ProjectItemProps) {
       : Math.round((total_completed_tasks / total_tasks) * 100);
 
   return (
-    <View className="border-border bg-card-project relative gap-1 rounded-xl border p-3 transition-all active:opacity-60">
+    <Pressable
+      onPress={() =>
+        router.push({
+          pathname: "/(project)/[p_id]",
+          params: { p_id: item.p_id },
+        })
+      }
+      className="border-border bg-card-project relative gap-1 rounded-xl border p-3 transition-all active:opacity-60"
+    >
       {/* header card section */}
       <View className="flex-row justify-between">
         <Text
@@ -99,6 +110,6 @@ export function ProjectItem({ item }: ProjectItemProps) {
           </Text>
         </View>
       </View>
-    </View>
+    </Pressable>
   );
 }

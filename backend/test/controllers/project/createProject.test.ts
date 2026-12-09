@@ -11,14 +11,14 @@ vi.mock("../../../src/controllers/project/project-query.js", () => ({
   readTaskData: vi.fn(),
 }));
 
-vi.mock("../../../src/controllers/project/member/member-query.js", () => ({
+vi.mock("../../../src/utils/query/insert.js", () => ({
   writeNewMember: vi.fn(),
 }));
 
 // --- Imports (after mocks) ---
 
 import { writeNewProject } from "../../../src/controllers/project/project-query.js";
-import { writeNewMember } from "../../../src/controllers/project/member/member-query.js";
+import { writeNewMember } from "../../../src/utils/query/insert.js";
 import { createProject } from "../../../src/controllers/project/project-controller.js";
 
 // --- Helpers ---
@@ -31,8 +31,7 @@ const mockResponse = () => {
 
 const mockNext = () => vi.fn() as unknown as NextFunction;
 
-const makeReq = (body: unknown): Request =>
-  ({ body } as unknown as Request);
+const makeReq = (body: unknown): Request => ({ body }) as unknown as Request;
 
 // --- Tests ---
 
@@ -243,7 +242,7 @@ describe("createProject", () => {
         project_name: "   Trimmed Project   ",
         describe: "   Trimmed description   ",
       });
-      const { res, status, json } = mockResponse();
+      const { res, status } = mockResponse();
       const next = mockNext();
 
       vi.mocked(writeNewProject).mockResolvedValueOnce([{ p_id: 10 }]);

@@ -1,4 +1,4 @@
-import { write_sql } from "../../../configs/database.js";
+import { write_sql } from "../../configs/database.js";
 
 export const writeNewMember = async (
   p_id: number,

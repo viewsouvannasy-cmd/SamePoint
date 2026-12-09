@@ -34,7 +34,7 @@ const googleResigter = async (): Promise<void> => {
     // when user continue with google
     try {
       await GoogleSignin.signOut();
-    } catch {} // do nothing just it not throw error out of this function
+    } catch {} // do nothing just for not throw error out of this function
 
     const resGoogle = await GoogleSignin.signIn();
     if (!isSuccessResponse(resGoogle)) {

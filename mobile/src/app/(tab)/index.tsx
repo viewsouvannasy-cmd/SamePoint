@@ -1,5 +1,11 @@
 // library
-import { View, StatusBar, useColorScheme, TextInput } from "react-native";
+import {
+  View,
+  StatusBar,
+  useColorScheme,
+  TextInput,
+  RefreshControl,
+} from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import Animated, {
   clamp,
@@ -13,8 +19,8 @@ import { useState } from "react";
 import Icon from "@/components/icon/Icon";
 
 // main components
-import { Header } from "@/components/app/index/Header";
-import { ProjectItem } from "@/components/app/index/project-item/ProjectItem";
+import { Header } from "@/components/app/Header";
+import { ProjectItem } from "@/components/app/index/ProjectItem";
 
 // api
 import { useGetProjectListDate, useSearchProject } from "@/api/project/project";
@@ -29,7 +35,7 @@ function Project() {
   const [inputSearch, setInputSearch] = useState("");
 
   // project data
-  const { data } = useGetProjectListDate();
+  const { data, refetch, isRefetching } = useGetProjectListDate();
 
   const { data: searchData } = useSearchProject(inputSearch);
 
@@ -44,6 +50,7 @@ function Project() {
       lastY.value = y;
     },
   });
+
   const searchStyle = useAnimatedStyle(() => ({
     transform: [{ translateY: translateY.value }],
     opacity: 1 + translateY.value / SEARCH_HRIGHT,
@@ -59,7 +66,7 @@ function Project() {
       className="bg-background flex-1"
     >
       <StatusBar barStyle={isDark ? "light-content" : "dark-content"} />
-      <Header />
+      <Header tab="project" />
 
       <View className="mt-3 flex-1 overflow-hidden px-4">
         <Animated.View
@@ -108,6 +115,17 @@ function Project() {
             renderItem={({ item }) => <ProjectItem item={item} />}
             scrollEventThrottle={16}
             onScroll={onScroll}
+            refreshControl={
+              <RefreshControl
+                refreshing={isRefetching}
+                onRefresh={() => {
+                  refetch();
+                }}
+                progressViewOffset={50}
+                tintColor={isDark ? "#fff" : "#000"}
+                colors={["#000"]}
+              />
+            }
           />
         ) : (
           <Animated.FlatList

@@ -9,7 +9,12 @@ import { handleAccessTokenError } from "@/utils/handleError";
 import { SERVER_HOST } from "@/config/env";
 
 // type
-import type { ProjectDataList } from "@/types/data";
+import type {
+  ProjectDataList,
+  ResProjectArchive,
+  ResProjectDetail,
+  ResSearchUser,
+} from "@/types/response";
 
 const getProjectListData = async (
   isRetry = false,
@@ -27,6 +32,22 @@ const getProjectListData = async (
   } catch (error) {
     return await handleAccessTokenError(error, isRetry, () =>
       getProjectListData(true),
+    );
+  }
+};
+
+const deleteProject = async (
+  isRetry = false,
+  { p_id }: { p_id: number },
+): Promise<void> => {
+  try {
+    const accessToken = getAccessToken();
+    await axios.delete(`${SERVER_HOST}/api/v1/project/${p_id}`, {
+      headers: { Authorization: `Bearer ${accessToken}` },
+    });
+  } catch (error) {
+    return await handleAccessTokenError(error, isRetry, () =>
+      deleteProject(true, { p_id }),
     );
   }
 };
@@ -79,4 +100,184 @@ const createProject = async (
   }
 };
 
-export { getProjectListData, searchProject, createProject };
+const updateProject = async (
+  isRetry = false,
+  {
+    p_id,
+    project_name,
+    describe,
+  }: { p_id: number; project_name: string; describe: string },
+): Promise<void> => {
+  try {
+    const accessToken = getAccessToken();
+    await axios.put(
+      `${SERVER_HOST}/api/v1/project/${p_id}`,
+      { project_name, describe },
+      { headers: { Authorization: `Bearer ${accessToken}` } },
+    );
+  } catch (error) {
+    if (isAxiosError(error) && error.response) {
+      if (error.status === 400) {
+        throw error;
+      }
+    }
+
+    return await handleAccessTokenError(error, isRetry, () =>
+      updateProject(true, { p_id, project_name, describe }),
+    );
+  }
+};
+
+const getPorjectDetai = async (
+  isRetry = false,
+  { p_id }: { p_id: number },
+): Promise<ResProjectDetail> => {
+  try {
+    const accessToken = getAccessToken();
+    const res = await axios.get(
+      `${SERVER_HOST}/api/v1/project/${p_id}/detail`,
+      { headers: { Authorization: `Bearer ${accessToken}` } },
+    );
+
+    return res.data;
+  } catch (error) {
+    return await handleAccessTokenError(error, isRetry, () =>
+      getPorjectDetai(true, { p_id }),
+    );
+  }
+};
+
+const searchUserToJoinProject = async (
+  isRetry = false,
+  { p_id, search }: { p_id: number | undefined; search: string },
+): Promise<ResSearchUser> => {
+  try {
+    if (!p_id || search.length === 0) {
+      return {
+        ok: true,
+        msg: "success",
+        data: [],
+      };
+    }
+
+    const accessToken = getAccessToken();
+    const res = await axios.post(
+      `${SERVER_HOST}/api/v1/project/${p_id}/search`,
+      {
+        search,
+      },
+      { headers: { Authorization: `Bearer ${accessToken}` } },
+    );
+
+    return res.data;
+  } catch (error) {
+    return await handleAccessTokenError(error, isRetry, () =>
+      searchUserToJoinProject(true, { p_id, search }),
+    );
+  }
+};
+
+const sendInvitation = async (
+  isRetry = false,
+  {
+    p_id,
+    to_user_id,
+    position,
+  }: { p_id: number; to_user_id: number; position: string },
+): Promise<void> => {
+  try {
+    const accessToken = getAccessToken();
+    await axios.post(
+      `${SERVER_HOST}/api/v1/project/${p_id}/invitation`,
+      {
+        position,
+        to_user_id,
+      },
+      { headers: { Authorization: `Bearer ${accessToken}` } },
+    );
+  } catch (error) {
+    if (isAxiosError(error) && error.response) {
+      if (
+        error.response.data.msg === "ALREADY_GOT_INVITATION" &&
+        error.status === 400
+      ) {
+        throw error;
+      }
+    }
+
+    return await handleAccessTokenError(error, isRetry, () =>
+      sendInvitation(true, { p_id, to_user_id, position }),
+    );
+  }
+};
+
+const getArchiveProject = async (
+  isRetry = false,
+): Promise<ResProjectArchive> => {
+  try {
+    const accessToken = getAccessToken();
+    const res = await axios.get(`${SERVER_HOST}/api/v1/project/archive`, {
+      headers: { Authorization: `Bearer ${accessToken}` },
+    });
+
+    return res.data;
+  } catch (error) {
+    return await handleAccessTokenError(error, isRetry, () =>
+      getArchiveProject(true),
+    );
+  }
+};
+
+const searchArchiveProject = async (
+  isRetry = false,
+  { search }: { search: string },
+): Promise<ResProjectArchive> => {
+  try {
+    const accessToken = getAccessToken();
+    const res = await axios.post(
+      `${SERVER_HOST}/api/v1/project/archive/search`,
+      { search },
+      {
+        headers: { Authorization: `Bearer ${accessToken}` },
+      },
+    );
+
+    return res.data;
+  } catch (error) {
+    return await handleAccessTokenError(error, isRetry, () =>
+      searchArchiveProject(false, { search }),
+    );
+  }
+};
+
+const archiveProject = async (
+  isRetry = false,
+  { p_id, archive }: { p_id: number; archive: boolean },
+): Promise<void> => {
+  try {
+    const accessToken = getAccessToken();
+    await axios.put(
+      `${SERVER_HOST}/api/v1/project/${p_id}/archive`,
+      { archive },
+      { headers: { Authorization: `Bearer ${accessToken}` } },
+    );
+  } catch (error) {
+    return await handleAccessTokenError(error, isRetry, () =>
+      archiveProject(true, { p_id, archive }),
+    );
+  }
+};
+
+export {
+  getProjectListData,
+  deleteProject,
+  searchProject,
+  createProject,
+  updateProject,
+  getPorjectDetai,
+  searchUserToJoinProject,
+  sendInvitation,
+  getArchiveProject,
+  searchArchiveProject,
+  archiveProject,
+};

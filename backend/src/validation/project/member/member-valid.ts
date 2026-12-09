@@ -1,15 +1,22 @@
 import z from "zod";
 
+import {
+  searchUserToJoinPorjectSchema,
+  projectDetailCommonSchema,
+} from "../project-valid.js";
+
 import { numberId } from "../../common.js";
 
-export const acceptMemberSchema = z.object({
-  user_id: numberId,
-  p_id: numberId,
-  position: z
-    .string({
-      error: "Position must be a string",
-    })
+export const searchProjectMembersSchema = searchUserToJoinPorjectSchema;
+
+export const memberDetailCommonSchema = projectDetailCommonSchema.extend({
+  m_id: numberId,
+});
+
+export const changeMemberPositionSchema = memberDetailCommonSchema.extend({
+  new_position: z
+    .string({ error: "New position is required" })
     .trim()
-    .min(1, "Position cannot be empty")
-    .max(100, "Position must be at most 100 characters"),
+    .min(1, "New position is required")
+    .max(100, "New position must be 100 characters or less"),
 });
