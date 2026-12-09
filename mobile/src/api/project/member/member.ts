@@ -69,6 +69,9 @@ const useChangeMemberPosition = () => {
     mutationFn: (variable) => changeMemberPosition(false, variable),
     onSuccess: (_, variable) => {
       queryClient.invalidateQueries({
+        queryKey: [variable.p_id, "members"],
+      });
+      queryClient.invalidateQueries({
         queryKey: [variable.p_id, "members", variable.m_id],
       });
     },

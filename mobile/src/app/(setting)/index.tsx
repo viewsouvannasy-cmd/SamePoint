@@ -150,7 +150,10 @@ const Setting = () => {
             PROJECTS
           </Text>
 
-          <View className="bg-background-secondary-muted flex-row items-center justify-between rounded-3xl p-4">
+          <Pressable
+            onPress={() => router.push("/(setting)/archive-project")}
+            className="bg-background-secondary-muted active:bg-border flex-row items-center justify-between rounded-3xl p-4"
+          >
             <View className="flex-row items-center gap-3">
               <View className="flex h-6 w-6 items-center justify-center">
                 <Icon
@@ -175,7 +178,7 @@ const Setting = () => {
                 color={isDark ? "#b5b5b5" : "#525252"}
               />
             </View>
-          </View>
+          </Pressable>
         </View>
 
         {/* =========== Appearance ======= */}
@@ -189,7 +192,7 @@ const Setting = () => {
             <View className="flex-row gap-3">
               <Pressable
                 onPress={() => handleChangeTheme("light")}
-                className={`bg-background h-21 flex-1 items-center justify-center gap-1 rounded-2xl border-2 ${theme === "light" ? "border-blue-500" : "border-border"}`}
+                className={`bg-background h-21 flex-1 items-center justify-center gap-1 rounded-2xl border-2 ${theme === "light" ? "border-blue-500" : "border-border active:bg-border"}`}
               >
                 <View className="h-8 w-8 rounded-full border border-[#b4b4b4] bg-[#e5e7eb]" />
                 <Text className="text-foreground font-semibold">Light</Text>
@@ -198,7 +201,7 @@ const Setting = () => {
               <Pressable
                 onPress={() => handleChangeTheme("dark")}
 
-                className={`bg-background h-21 flex-1 items-center justify-center gap-1 rounded-2xl border-2 ${theme === "dark" ? "border-blue-500" : "border-border"}`}
+                className={`bg-background h-21 flex-1 items-center justify-center gap-1 rounded-2xl border-2 ${theme === "dark" ? "border-blue-500" : "border-border active:bg-border"}`}
               >
                 <View className="h-8 w-8 rounded-full border border-[#3c3c3c] bg-[#111111]" />
                 <Text className="text-foreground font-semibold">Dark</Text>
@@ -206,7 +209,7 @@ const Setting = () => {
 
               <Pressable
                 onPress={() => handleChangeTheme("system")}
-                className={`bg-background h-21 flex-1 items-center justify-center gap-1 rounded-2xl border-2 ${theme === "system" ? "border-blue-500" : "border-border"}`}
+                className={`bg-background h-21 flex-1 items-center justify-center gap-1 rounded-2xl border-2 ${theme === "system" ? "border-blue-500" : "border-border active:bg-border"}`}
               >
                 <View className="h-8 w-8 flex-row overflow-hidden rounded-full border border-[#b4b4b4]">
                   <View className="h-full w-[50%] bg-[#e5e7eb]" />

@@ -37,6 +37,7 @@ export interface ProjectDetail {
   describe: string;
   project_name: string;
   is_owner: boolean;
+  is_archive_project: boolean;
   member_seeds: string[];
 }
 
