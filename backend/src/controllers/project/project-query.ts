@@ -59,7 +59,8 @@ export const readProjectList = async (user_id: number) => {
                 SELECT 
                   p_id
                 FROM members 
-                WHERE user_id = ${user_id}
+                WHERE user_id = ${user_id} 
+                  AND is_archive_project = ${false}
                 )
     ORDER BY create_at DESC
     LIMIT 5
@@ -181,6 +182,7 @@ export const readProjectDetail = async (p_id: number) => {
     p.describe,
     u.user_id,
     m.is_owner,
+    m.is_archive_project,
     u.avatar_seed
   FROM projects AS p
   INNER JOIN members AS m

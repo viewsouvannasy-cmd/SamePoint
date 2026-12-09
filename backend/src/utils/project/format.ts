@@ -108,6 +108,7 @@ export function formatProjectDetail(user_id: number, data: ProjectDetail[]) {
     project_name: string;
     describe: string;
     is_owner: boolean;
+    is_archive_project: boolean;
     member_seeds: string[];
   }> = {};
 
@@ -119,6 +120,7 @@ export function formatProjectDetail(user_id: number, data: ProjectDetail[]) {
     if (user_id === item.user_id) {
       results.is_owner = item.is_owner;
       results.m_id = item.m_id;
+      results.is_archive_project = item.is_archive_project;
     }
     if (results.member_seeds === undefined) {
       results.member_seeds = [];

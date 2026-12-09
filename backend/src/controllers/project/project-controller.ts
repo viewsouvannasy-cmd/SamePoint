@@ -164,6 +164,8 @@ const deleteProject = async (
 };
 
 // turn between archive and not archive
+// client will send them current archive state
+// this function will switch it
 const switchArchiveProject = async (
   req: Request,
   res: Response,

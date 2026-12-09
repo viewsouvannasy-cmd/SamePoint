@@ -6,7 +6,7 @@ import { useRef } from "react";
 
 // components
 import Icon from "@/components/icon/Icon";
-import { RemoveMemberSheet } from "@/components/app/sheet/RemoveMemberSheet";
+import { ArchiveProjectSheet } from "@/components/app/sheet/ArchiveProjectSheet";
 import { ProjectDangerSheet } from "@/components/app/sheet/ProjectDangerSheet";
 
 // context
@@ -202,7 +202,7 @@ const Setting = () => {
       </View>
 
       <ProjectDangerSheet sheetRef={leaveProjectSheetRef} />
-      <RemoveMemberSheet sheetRef={addMemberSheetRef} />
+      <ArchiveProjectSheet sheetRef={addMemberSheetRef} />
     </>
   );
 };

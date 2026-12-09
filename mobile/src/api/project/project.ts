@@ -3,6 +3,7 @@ import { useMutation, useQuery } from "@tanstack/react-query";
 
 // func
 import {
+  archiveProject,
   createProject,
   deleteProject,
   getPorjectDetai,
@@ -102,6 +103,19 @@ const useSendInvitation = () => {
   });
 };
 
+const useArchiveProject = () => {
+  return useMutation<
+    void,
+    AxiosError<CommonResponse>,
+    { p_id: number; archive: boolean }
+  >({
+    mutationFn: (variable) => archiveProject(false, variable),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: [...PROJECT] });
+    },
+  });
+};
+
 export {
   useGetProjectListDate,
   useCreateProject,
@@ -110,4 +124,5 @@ export {
   useUpdateProject,
   useSearchUserToJoinProject,
   useSendInvitation,
+  useArchiveProject,
 };

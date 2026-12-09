@@ -14,5 +14,10 @@ export function renderUserScreen(isDark: boolean) {
       name="(setting)/change-user-name"
       options={normalOptionHeader(isDark, { title: "Change user name" })}
     />,
+    <Stack.Screen
+      key="archive-project"
+      name="(setting)/archive-project"
+      options={normalOptionHeader(isDark, { title: "Archive projects" })}
+    />,
   ];
 }

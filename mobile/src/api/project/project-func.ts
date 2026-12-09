@@ -210,6 +210,24 @@ const sendInvitation = async (
   }
 };
 
+const archiveProject = async (
+  isRetry = false,
+  { p_id, archive }: { p_id: number; archive: boolean },
+): Promise<void> => {
+  try {
+    const accessToken = getAccessToken();
+    await axios.put(
+      `${SERVER_HOST}/api/v1/project/${p_id}/archive`,
+      { archive },
+      { headers: { Authorization: `Bearer ${accessToken}` } },
+    );
+  } catch (error) {
+    return await handleAccessTokenError(error, isRetry, () =>
+      archiveProject(true, { p_id, archive }),
+    );
+  }
+};
+
 export {
   getProjectListData,
   deleteProject,
@@ -219,4 +237,5 @@ export {
   getPorjectDetai,
   searchUserToJoinProject,
   sendInvitation,
+  archiveProject,
 };

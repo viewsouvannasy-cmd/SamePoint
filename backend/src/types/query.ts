@@ -45,6 +45,7 @@ export interface ProjectDetail {
   describe: string;
   user_id: number;
   is_owner: boolean;
+  is_archive_project: boolean;
   avatar_seed: string;
 }
 
