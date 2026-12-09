@@ -41,6 +41,12 @@ export interface ProjectDetail {
   member_seeds: string[];
 }
 
+export interface ProjectArchive {
+  p_id: number;
+  project_name: string;
+  describe: string;
+}
+
 export interface SearchUser {
   user_id: number;
   user_name: string;

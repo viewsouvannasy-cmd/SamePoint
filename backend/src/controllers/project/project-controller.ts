@@ -16,6 +16,8 @@ import {
   removeAllProjectMembers,
   removeAllProjectInboxs,
   removeAllProjectTasks,
+  readArchiveProject,
+  readSearchArchiveProject,
 } from "./project-query.js";
 import { writeNewMember } from "../../utils/query/insert.js";
 
@@ -163,6 +165,64 @@ const deleteProject = async (
   }
 };
 
+const getArchiveProject = async (
+  req: Request,
+  res: Response,
+  next: NextFunction,
+) => {
+  try {
+    const parse = getUserInfoSchema.safeParse(req.body);
+
+    if (!parse.success) {
+      return res
+        .status(400)
+        .json({ ok: false, msg: parse.error.issues[0].message, data: [] });
+    }
+
+    const { user_id } = parse.data;
+
+    const results = await readArchiveProject(user_id);
+
+    res
+      .status(200)
+      .json({ ok: true, msg: "Get archive project success", data: results });
+  } catch (error) {
+    next(error);
+  }
+};
+
+const searchArchiveProject = async (
+  req: Request,
+  res: Response,
+  next: NextFunction,
+) => {
+  try {
+    const parse = searchProjectSchema.safeParse(req.body);
+
+    if (!parse.success) {
+      return res
+        .status(400)
+        .json({ ok: false, msg: parse.error.issues[0].message, data: [] });
+    }
+
+    const { user_id, search } = parse.data;
+
+    if (search === "") {
+      return res
+        .status(200)
+        .json({ ok: true, msg: "Search archive project success", data: [] });
+    }
+
+    const results = await readSearchArchiveProject(user_id, search);
+
+    res
+      .status(200)
+      .json({ ok: true, msg: "Search archive project success", data: results });
+  } catch (error) {
+    next(error);
+  }
+};
+
 // turn between archive and not archive
 // client will send them current archive state
 // this function will switch it
@@ -172,7 +232,10 @@ const switchArchiveProject = async (
   next: NextFunction,
 ) => {
   try {
-    const parse = archiveProjectSchema.safeParse(req.body);
+    const parse = archiveProjectSchema.safeParse({
+      ...req.body,
+      p_id: Number(req.params.p_id),
+    });
 
     if (!parse.success) {
       return res
@@ -180,11 +243,9 @@ const switchArchiveProject = async (
         .json({ ok: false, msg: parse.error.issues[0].message, data: [] });
     }
 
-    const { user_id, archive } = parse.data;
-    const { p_id } = req.params;
-    const projectId = Number(p_id);
+    const { user_id, p_id, archive } = parse.data;
 
-    const isMember = await isUserMember(projectId, user_id);
+    const isMember = await isUserMember(p_id, user_id);
     if (!isMember) {
       return res.status(401).json({
         ok: false,
@@ -445,6 +506,8 @@ export {
   deleteProject,
   getProjectList,
   updateProject,
+  getArchiveProject,
+  searchArchiveProject,
   switchArchiveProject,
   searchProject,
   sendInvitation,

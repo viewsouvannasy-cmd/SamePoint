@@ -6,8 +6,10 @@ import {
   archiveProject,
   createProject,
   deleteProject,
+  getArchiveProject,
   getPorjectDetai,
   getProjectListData,
+  searchArchiveProject,
   searchProject,
   searchUserToJoinProject,
   sendInvitation,
@@ -103,6 +105,20 @@ const useSendInvitation = () => {
   });
 };
 
+const useGetProjectArchive = () => {
+  return useQuery({
+    queryFn: () => getArchiveProject(false),
+    queryKey: [...PROJECT, "archive"],
+  });
+};
+
+const useSearchArchiveProject = (search: string) => {
+  return useQuery({
+    queryFn: () => searchArchiveProject(false, { search }),
+    queryKey: [...PROJECT, "archive", search],
+  });
+};
+
 const useArchiveProject = () => {
   return useMutation<
     void,
@@ -112,6 +128,7 @@ const useArchiveProject = () => {
     mutationFn: (variable) => archiveProject(false, variable),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: [...PROJECT] });
+      queryClient.invalidateQueries({ queryKey: [...PROJECT, "archive"] });
     },
   });
 };
@@ -124,5 +141,7 @@ export {
   useUpdateProject,
   useSearchUserToJoinProject,
   useSendInvitation,
+  useGetProjectArchive,
+  useSearchArchiveProject,
   useArchiveProject,
 };

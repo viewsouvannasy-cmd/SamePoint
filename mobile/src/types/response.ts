@@ -5,6 +5,7 @@ import {
   SearchUser,
   ProjectMembers,
   MemberDetail,
+  ProjectArchive,
 } from "./data";
 
 export interface BaseReponse {
@@ -47,6 +48,10 @@ export interface UserProfile extends BaseReponse {
 
 export interface ProjectDataList extends BaseReponse {
   data: ProjectItemData[];
+}
+
+export interface ResProjectArchive extends BaseReponse {
+  data: ProjectArchive[];
 }
 
 export interface InviteDataList extends BaseReponse {

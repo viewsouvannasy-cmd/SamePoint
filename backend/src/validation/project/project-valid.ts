@@ -18,6 +18,7 @@ export const createProjectSchema = z.object({
 
 export const archiveProjectSchema = z.object({
   user_id: numberId,
+  p_id: numberId,
   archive: z.boolean({ error: "Please provide required" }),
 });
 

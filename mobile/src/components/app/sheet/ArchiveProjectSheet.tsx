@@ -92,8 +92,11 @@ export function ArchiveProjectSheet({ sheetRef }: RemoveMemberSheetProps) {
           <Text className="italic">&quot;</Text> ?
         </Text>
         <Text className="text-foreground-secondary text-lg">
-          This project will hide from your project list, it will store at in
-          your archive project store, you cna move it back letter.
+          <Text className="text-foreground-secondary text-lg">
+            {data?.is_archive_project
+              ? "This project will be moved back to your project list."
+              : "This project will be hidden from your project list. You can find it in your archive and restore it anytime."}
+          </Text>
         </Text>
         <View className="gap-4">
           <Pressable
@@ -102,12 +105,22 @@ export function ArchiveProjectSheet({ sheetRef }: RemoveMemberSheetProps) {
           >
             {!isPending ? (
               <>
-                <Icon
-                  name="archive"
-                  size={19}
-                  strokeWidth={2.2}
-                  color={isDark ? "#000" : "#fff"}
-                />
+                {data?.is_archive_project ? (
+                  <Icon
+                    name="restore"
+                    size={19}
+                    strokeWidth={2.2}
+                    color={isDark ? "#000" : "#fff"}
+                  />
+                ) : (
+                  <Icon
+                    name="archive"
+                    size={19}
+                    strokeWidth={2.2}
+                    color={isDark ? "#000" : "#fff"}
+                  />
+                )}
+
                 <Text className="text-foreground-inverse text-[18px] font-semibold">
                   {data?.is_archive_project ? "Unarchive" : "Archive"}
                 </Text>
