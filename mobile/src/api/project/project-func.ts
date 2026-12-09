@@ -11,6 +11,7 @@ import { SERVER_HOST } from "@/config/env";
 // type
 import type {
   ProjectDataList,
+  ResProjectArchive,
   ResProjectDetail,
   ResSearchUser,
 } from "@/types/response";
@@ -210,6 +211,45 @@ const sendInvitation = async (
   }
 };
 
+const getArchiveProject = async (
+  isRetry = false,
+): Promise<ResProjectArchive> => {
+  try {
+    const accessToken = getAccessToken();
+    const res = await axios.get(`${SERVER_HOST}/api/v1/project/archive`, {
+      headers: { Authorization: `Bearer ${accessToken}` },
+    });
+
+    return res.data;
+  } catch (error) {
+    return await handleAccessTokenError(error, isRetry, () =>
+      getArchiveProject(true),
+    );
+  }
+};
+
+const searchArchiveProject = async (
+  isRetry = false,
+  { search }: { search: string },
+): Promise<ResProjectArchive> => {
+  try {
+    const accessToken = getAccessToken();
+    const res = await axios.post(
+      `${SERVER_HOST}/api/v1/project/archive/search`,
+      { search },
+      {
+        headers: { Authorization: `Bearer ${accessToken}` },
+      },
+    );
+
+    return res.data;
+  } catch (error) {
+    return await handleAccessTokenError(error, isRetry, () =>
+      searchArchiveProject(false, { search }),
+    );
+  }
+};
+
 const archiveProject = async (
   isRetry = false,
   { p_id, archive }: { p_id: number; archive: boolean },
@@ -237,5 +277,7 @@ export {
   getPorjectDetai,
   searchUserToJoinProject,
   sendInvitation,
+  getArchiveProject,
+  searchArchiveProject,
   archiveProject,
 };

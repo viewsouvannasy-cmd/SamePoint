@@ -143,6 +143,46 @@ export const writeUpdateProject = async (
     `;
 };
 
+export const readArchiveProject = async (user_id: number) => {
+  return (await read_sql`
+  SELECT
+    p_id,
+    project_name,
+    describe
+  FROM projects 
+  WHERE p_id IN (
+                SELECT 
+                p_id 
+                FROM members 
+                WHERE user_id = ${user_id}
+                  AND is_archive_project = ${true}
+                )
+
+  `) as ProjectData[];
+};
+
+export const readSearchArchiveProject = async (
+  user_id: number,
+  search: string,
+) => {
+  return (await read_sql`
+  SELECT
+    p_id,
+    project_name,
+    describe
+  FROM projects 
+  WHERE LOWER(project_name) LIKE '%' || ${search} || '%' 
+    AND p_id IN (
+                SELECT 
+                p_id 
+                FROM members 
+                WHERE user_id = ${user_id}
+                  AND is_archive_project = ${true}
+                )
+
+  `) as ProjectData[];
+};
+
 export const writeUpdateArchiveProject = async (
   m_id: number,
   archive: boolean,
@@ -166,7 +206,8 @@ export const searchProjectList = async (user_id: number, search: string) => {
                 SELECT 
                   p_id
                 FROM members 
-                WHERE user_id = ${user_id}
+                WHERE user_id = ${user_id} 
+                  AND is_archive_project = ${false}
                 )
   `) as ProjectData[];
 };

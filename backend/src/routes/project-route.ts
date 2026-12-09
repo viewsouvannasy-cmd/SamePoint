@@ -11,6 +11,8 @@ import {
   getProjectDetailData,
   searchUserToJoinPorject,
   deleteProject,
+  getArchiveProject,
+  searchArchiveProject,
 } from "../controllers/project/project-controller.js";
 import {
   changeMemberPosition,
@@ -24,9 +26,11 @@ import {
 const route = Router();
 
 route.get("/", getProjectList);
+route.get("/archive", getArchiveProject);
 
 route.post("/", createProject);
 route.post("/search", searchProject);
+route.post("/archive/search", searchArchiveProject);
 
 // project project detail
 route.get("/:p_id/detail", getProjectDetailData);

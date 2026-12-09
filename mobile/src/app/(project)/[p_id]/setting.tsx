@@ -135,18 +135,28 @@ const Setting = () => {
             >
               <View className="flex-row items-center gap-3">
                 <View className="flex h-6 w-6 items-center justify-center">
-                  <Icon
-                    name="archive"
-                    size={20}
-                    color={isDark ? "#ffffff" : "#000000"}
-                  />
+                  {data?.is_archive_project ? (
+                    <Icon
+                      name="restore"
+                      size={20}
+                      color={isDark ? "#ffffff" : "#000000"}
+                    />
+                  ) : (
+                    <Icon
+                      name="archive"
+                      size={20}
+                      color={isDark ? "#ffffff" : "#000000"}
+                    />
+                  )}
                 </View>
                 <View>
                   <Text className="text-foreground text-lg font-medium">
-                    Archive project
+                    {data?.is_archive_project ? "Unarchive" : "Archive"} project
                   </Text>
                   <Text className="text-foreground-secondary text-sm">
-                    Hide it, keep the data
+                    {data?.is_archive_project
+                      ? "Show it in your project list again"
+                      : "Hide it, keep all data"}
                   </Text>
                 </View>
               </View>
