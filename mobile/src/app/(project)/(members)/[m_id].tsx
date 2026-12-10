@@ -2,6 +2,7 @@ import { View, Text, TextInput, useColorScheme, Pressable } from "react-native";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useState } from "react";
+import dayjs from "dayjs";
 
 // components
 import Avatar from "@/components/avatar/Avatar";
@@ -101,7 +102,7 @@ const Member = () => {
           <View className="border-border flex-row items-center justify-between border-t pt-2">
             <Text className="text-foreground-secondary">Joined</Text>
             <Text className="text-foreground font-medium">
-              {String(memberData?.create_at).split("T")[0]}
+              {dayjs(memberData?.create_at).format("MMM D, YYYY")}
             </Text>
           </View>
         </View>
