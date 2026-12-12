@@ -8,6 +8,8 @@ import { useGetUserProfile } from "@/api/user/user";
 import Avatar from "@/components/avatar/Avatar";
 import Icon from "@/components/icon/Icon";
 
+import { notifyNow } from "@/store/notification/notification";
+
 interface HeaderProps {
   tab: "project" | "inbox" | "insights";
 }
@@ -30,7 +32,7 @@ export function Header({ tab }: HeaderProps) {
       <View className="flex-row gap-2">
         {tab === "project" && (
           <Pressable
-            onPress={() => router.push("/create-project")}
+            onPress={notifyNow}
             className="border-border active:bg-border h-10.75 w-10.75 items-center justify-center rounded-full border"
           >
             <Icon name="plus" color={isDark ? "white" : "black"} />

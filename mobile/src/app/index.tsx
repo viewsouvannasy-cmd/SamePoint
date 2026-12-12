@@ -7,15 +7,32 @@ import { Redirect } from "expo-router";
 import { SamePointLoader } from "@/components/load-state/SamePointLoader";
 import { fetchRefreshToken } from "@/api/refresh-token";
 
+// store
+import { setupNotifications } from "@/store/notification/notification";
+
+// utils
+import { getAccessToken } from "@/store/token/accessToken";
+
 export default function App() {
   const colorScheme = useColorScheme();
   const [isLogin, setIsLogin] = useState<null | boolean>(null);
 
   useEffect(() => {
+    setupNotifications().then((token) => {
+      console.log("run");
+      console.log(token);
+    });
+
     const fetch = async () => {
-      await fetchRefreshToken()
-        .then(() => setIsLogin(true))
-        .catch(() => setIsLogin(false));
+      try {
+        if (!getAccessToken) {
+          await fetchRefreshToken();
+        }
+
+        setIsLogin(true);
+      } catch {
+        setIsLogin(false);
+      }
     };
     fetch();
   }, []);

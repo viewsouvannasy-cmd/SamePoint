@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "897877712372",
+    "project_id": "samepoint-74ecd",
+    "storage_bucket": "samepoint-74ecd.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:897877712372:android:7b9e1c535aea0ff4482da1",
+        "android_client_info": {
+          "package_name": "com.vview.samepoint"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBMV9SKxylwYgeHeXX-Xz9rJLB_2rZlw9c"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
