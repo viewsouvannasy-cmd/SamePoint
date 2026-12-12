@@ -1,5 +1,7 @@
 import { Alert, Platform } from "react-native";
 import * as Notifications from "expo-notifications";
+import * as Device from "expo-device";
+import Constants from "expo-constants";
 
 Notifications.setNotificationHandler({
   handleNotification: async () => ({
@@ -11,6 +13,8 @@ Notifications.setNotificationHandler({
 });
 
 const setupNotifications = async () => {
+  if (!Device.isDevice) return;
+
   if (Platform.OS === "android")
     await Notifications.setNotificationChannelAsync("default", {
       name: "Default",
@@ -25,6 +29,10 @@ const setupNotifications = async () => {
   if (status !== "granted") {
     Alert.alert("Notifications are turned off", "Enable them in Settings.");
   }
+
+  const projectId = Constants.expoConfig?.extra?.eas?.projectId;
+  const token = (await Notifications.getExpoPushTokenAsync({ projectId })).data;
+  return token;
 };
 
 function notifyNow() {

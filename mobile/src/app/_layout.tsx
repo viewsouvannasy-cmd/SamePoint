@@ -14,7 +14,12 @@ import { renderUserScreen } from "@/components/app/Screen/userScreen";
 // config
 import queryClient from "@/config/query-client";
 
+// api
+import connectWebSocket from "@/api/ws/ws";
+
 import "../global.css";
+
+export const socket = connectWebSocket();
 
 export default function RootLayout() {
   const colorScheme = useColorScheme();
@@ -32,6 +37,7 @@ export default function RootLayout() {
       }
     }
 
+    // open add by clicking notify
     const last = Notifications.getLastNotificationResponse();
     if (last?.notification) {
       const data = getNotifyData(last?.notification);
