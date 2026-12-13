@@ -12,8 +12,8 @@ Notifications.setNotificationHandler({
   }),
 });
 
-const setupNotifications = async () => {
-  if (!Device.isDevice) return;
+const resigterForPush = async () => {
+  if (!Device.isDevice) return null;
 
   if (Platform.OS === "android")
     await Notifications.setNotificationChannelAsync("default", {
@@ -28,6 +28,7 @@ const setupNotifications = async () => {
 
   if (status !== "granted") {
     Alert.alert("Notifications are turned off", "Enable them in Settings.");
+    return null;
   }
 
   const projectId = Constants.expoConfig?.extra?.eas?.projectId;
@@ -35,26 +36,4 @@ const setupNotifications = async () => {
   return token;
 };
 
-function notifyNow() {
-  return Notifications.scheduleNotificationAsync({
-    content: {
-      title: "hello",
-      body: "this a first notification in expo react native",
-      data: { type: "invite", url: "/(tab)/inbox" },
-    },
-    trigger: null,
-  });
-}
-
-// function notifyLater() {
-//   return Notifications.scheduleNotificationAsync({
-//     content: { title: "Reminder ", body: "5 seconds have passed" },
-//     trigger: {
-//       type: Notifications.SchedulableTriggerInputTypes.TIME_INTERVAL,
-//       seconds: 5,
-//       channelId: "default",
-//     },
-//   });
-// }
-
-export { setupNotifications, notifyNow };
+export { resigterForPush };

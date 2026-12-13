@@ -18,6 +18,7 @@ import {
   removeAllProjectTasks,
   readArchiveProject,
   readSearchArchiveProject,
+  getProjectName,
 } from "./project-query.js";
 import { writeNewMember } from "../../utils/query/insert.js";
 
@@ -29,6 +30,7 @@ import {
 import { isProjectOwner } from "../../utils/query/checkOwner.js";
 import { isUserMember } from "../../utils/query/checkValid.js";
 import { findUserById } from "../../utils/query/findUser.js";
+import { pushExpoNotification } from "../../utils/push-notifications.js";
 
 // validation
 import {
@@ -463,8 +465,8 @@ const sendInvitation = async (
     const { user_id, p_id, position, to_user_id } = parse.data;
 
     // check user is valid to send invite
-    const isOwner = await isProjectOwner(user_id, p_id);
-    if (!isOwner) {
+    const [isOwner] = await isProjectOwner(user_id, p_id);
+    if (!isOwner || !isOwner.is_owner) {
       return res.status(401).json({
         ok: false,
         msg: "You are not be able to edit this project",
@@ -490,8 +492,21 @@ const sendInvitation = async (
         .json({ ok: false, msg: "ALREADY_GOT_INVITATION", data: [] });
     }
 
+    // get project name from the database
+    const [projectName] = await getProjectName(p_id);
+
     // write invite to database
     await writeNewInvite(p_id, user_id, position, to_user_id);
+
+    // push notification when user have push token
+    if (isUserExist.expo_push_token) {
+      await pushExpoNotification({
+        to: isUserExist.expo_push_token,
+        title: `${isOwner.user_name} invited you to join`,
+        body: `${projectName.project_name} • Role: ${position}`,
+        data: { screen: "inbox" },
+      });
+    }
 
     res
       .status(200)

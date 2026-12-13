@@ -18,31 +18,33 @@ describe("isProjectOwner", () => {
     vi.clearAllMocks();
   });
 
-  it("returns false when no matching member row exists", async () => {
+  it("returns an empty array when no matching member row exists", async () => {
     vi.mocked(read_sql).mockResolvedValueOnce([] as never);
 
     const result = await isProjectOwner(1, 10);
 
     expect(read_sql).toHaveBeenCalledOnce();
-    expect(result).toBe(false);
+    expect(result).toEqual([]);
   });
 
-  it("returns true when the member is the project owner", async () => {
-    vi.mocked(read_sql).mockResolvedValueOnce([{ is_owner: true }] as never);
+  it("returns owner row when the member is the project owner", async () => {
+    const rows = [{ user_name: "Alice", is_owner: true }];
+    vi.mocked(read_sql).mockResolvedValueOnce(rows as never);
 
     const result = await isProjectOwner(1, 10);
 
     expect(read_sql).toHaveBeenCalledOnce();
-    expect(result).toBe(true);
+    expect(result).toEqual(rows);
   });
 
-  it("returns false when the member is not the project owner", async () => {
-    vi.mocked(read_sql).mockResolvedValueOnce([{ is_owner: false }] as never);
+  it("returns non-owner row when the member is not the project owner", async () => {
+    const rows = [{ user_name: "Bob", is_owner: false }];
+    vi.mocked(read_sql).mockResolvedValueOnce(rows as never);
 
     const result = await isProjectOwner(1, 10);
 
     expect(read_sql).toHaveBeenCalledOnce();
-    expect(result).toBe(false);
+    expect(result).toEqual(rows);
   });
 
   it("propagates database errors", async () => {

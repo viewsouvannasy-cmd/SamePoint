@@ -1,19 +1,13 @@
 import { read_sql } from "../../configs/database.js";
 
-export const isProjectOwner = async (
-  user_id: number,
-  p_id: number,
-): Promise<boolean> => {
-  const [result] = (await read_sql`
+export const isProjectOwner = async (user_id: number, p_id: number) => {
+  return (await read_sql`
     SELECT 
-    is_owner
-    FROM members 
-    WHERE p_id = ${p_id} AND user_id = ${user_id}
-    `) as { is_owner: boolean }[];
-
-  if (!result) {
-    return false;
-  }
-
-  return result.is_owner;
+      u.user_name,
+      m.is_owner
+    FROM members AS m 
+    INNER JOIN users as u 
+      on m.user_id = u.user_id
+    WHERE m.p_id = ${p_id} AND m.user_id = ${user_id}
+    `) as { user_name: string; is_owner: boolean }[];
 };

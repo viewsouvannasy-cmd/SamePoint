@@ -19,8 +19,8 @@ import { useState } from "react";
 import Icon from "@/components/icon/Icon";
 
 // main components
-import { Header } from "@/components/app/Header";
-import { ProjectItem } from "@/components/app/index/ProjectItem";
+import { Header } from "@/components/app/(tab)/Header";
+import { ProjectItem } from "@/components/app/(tab)/index/ProjectItem";
 
 // api
 import { useGetProjectListDate, useSearchProject } from "@/api/project/project";

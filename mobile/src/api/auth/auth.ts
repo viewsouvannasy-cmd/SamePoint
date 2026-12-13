@@ -7,5 +7,4 @@ const useLogOut = () => {
     mutationFn: logOut,
   });
 };
-
 export { useLogOut };
