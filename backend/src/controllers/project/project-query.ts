@@ -269,6 +269,15 @@ export const writeNewInvite = async (
   `;
 };
 
+export const getProjectName = async (p_id: number) => {
+  return (await read_sql`
+  SELECT 
+    project_name
+  FROM projects
+  WHERE p_id = ${p_id}
+  `) as { project_name: string }[];
+};
+
 export const isUserAlreadyGotInvite = async (
   p_id: number,
   to_user_id: number,

@@ -11,6 +11,9 @@ import * as Notifications from "expo-notifications";
 import { renderProjectScreen } from "@/components/app/Screen/projectScreen";
 import { renderUserScreen } from "@/components/app/Screen/userScreen";
 
+// constants
+import { USER } from "@/constants/key-query";
+
 // config
 import queryClient from "@/config/query-client";
 
@@ -32,28 +35,28 @@ export default function RootLayout() {
     }
 
     function redirect(url: string) {
-      if (typeof url === "string") {
-        router.push(url as any);
-      }
+      router.push(url as any);
     }
 
     // open add by clicking notify
     const last = Notifications.getLastNotificationResponse();
     if (last?.notification) {
       const data = getNotifyData(last?.notification);
-      if (data?.type === "invite") {
-        const url = data.url as string;
-        redirect(url);
+      if (data?.screen === "inbox") {
+        redirect("/(tab)/inbox");
         return;
       }
     }
 
+    // click notify have app is already open and run in the background
     const sub = Notifications.addNotificationResponseReceivedListener(
       (response) => {
         const data = getNotifyData(response.notification);
-        if (data?.type === "invite") {
-          const url = data.url as string;
-          redirect(url);
+        if (data?.screen === "inbox") {
+          redirect("/(tab)/inbox");
+          queryClient.invalidateQueries({
+            queryKey: [...USER, "inbox-invite"],
+          });
           return;
         }
       },

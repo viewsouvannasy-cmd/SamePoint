@@ -7,9 +7,6 @@ import { Redirect } from "expo-router";
 import { SamePointLoader } from "@/components/load-state/SamePointLoader";
 import { fetchRefreshToken } from "@/api/refresh-token";
 
-// store
-import { setupNotifications } from "@/store/notification/notification";
-
 // utils
 import { getAccessToken } from "@/store/token/accessToken";
 
@@ -18,11 +15,6 @@ export default function App() {
   const [isLogin, setIsLogin] = useState<null | boolean>(null);
 
   useEffect(() => {
-    setupNotifications().then((token) => {
-      console.log("run");
-      console.log(token);
-    });
-
     const fetch = async () => {
       try {
         if (!getAccessToken) {
