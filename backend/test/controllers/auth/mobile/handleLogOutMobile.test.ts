@@ -167,6 +167,7 @@ describe("handleLogOutMobile", () => {
         {
           refresh_token_mobile: "hashed_mobile_token",
           refresh_token_web: "hashed_web_token",
+          expo_push_token: "ExponentPushToken[xxxxxxxxxx]",
         },
       ]);
       vi.mocked(bcrypt.compare).mockResolvedValueOnce(false as never);
@@ -197,6 +198,7 @@ describe("handleLogOutMobile", () => {
         {
           refresh_token_mobile: "hashed_mobile_token",
           refresh_token_web: "hashed_web_token",
+          expo_push_token: "ExponentPushToken[xxxxxxxxxx]",
         },
       ]);
       vi.mocked(bcrypt.compare).mockResolvedValueOnce(true as never);
@@ -248,6 +250,7 @@ describe("handleLogOutMobile", () => {
         {
           refresh_token_mobile: "hashed_mobile_token",
           refresh_token_web: "hashed_web_token",
+          expo_push_token: "ExponentPushToken[xxxxxxxxxx]",
         },
       ]);
       vi.mocked(bcrypt.compare).mockResolvedValueOnce(true as never);

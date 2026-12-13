@@ -18,11 +18,12 @@ describe("findUserById", () => {
     vi.clearAllMocks();
   });
 
-  it("returns user refresh tokens when user exists", async () => {
+  it("returns user tokens when user exists", async () => {
     const rows = [
       {
         refresh_token_mobile: "mobile-hash",
         refresh_token_web: "web-hash",
+        expo_push_token: "ExponentPushToken[abc123]",
       },
     ];
     vi.mocked(read_sql).mockResolvedValueOnce(rows as never);

@@ -6,6 +6,7 @@ import type { NextFunction, Request, Response } from "express";
 vi.mock("../../../src/controllers/project/project-query.js", () => ({
   isUserAlreadyGotInvite: vi.fn(),
   writeNewInvite: vi.fn(),
+  getProjectName: vi.fn(),
 }));
 
 vi.mock("../../../src/utils/query/checkOwner.js", () => ({
@@ -16,14 +17,20 @@ vi.mock("../../../src/utils/query/findUser.js", () => ({
   findUserById: vi.fn(),
 }));
 
+vi.mock("../../../src/utils/push-notifications.js", () => ({
+  pushExpoNotification: vi.fn(),
+}));
+
 // --- Imports (after mocks) ---
 
 import {
+  getProjectName,
   isUserAlreadyGotInvite,
   writeNewInvite,
 } from "../../../src/controllers/project/project-query.js";
 import { isProjectOwner } from "../../../src/utils/query/checkOwner.js";
 import { findUserById } from "../../../src/utils/query/findUser.js";
+import { pushExpoNotification } from "../../../src/utils/push-notifications.js";
 import { sendInvitation } from "../../../src/controllers/project/project-controller.js";
 
 // --- Helpers ---
@@ -41,9 +48,23 @@ const makeReq = (
   params: Record<string, string> = { p_id: "1" },
 ): Request => ({ body, params } as unknown as Request);
 
+const mockOwner = [{ user_name: "Alice", is_owner: true }];
+
 const mockFoundUser = [
-  { refresh_token_mobile: "mob-token", refresh_token_web: "web-token" },
-] as [{ refresh_token_mobile: string; refresh_token_web: string }];
+  {
+    refresh_token_mobile: "mob-token",
+    refresh_token_web: "web-token",
+    expo_push_token: null,
+  },
+];
+
+const mockFoundUserWithPushToken = [
+  {
+    refresh_token_mobile: "mob-token",
+    refresh_token_web: "web-token",
+    expo_push_token: "ExponentPushToken[abc123]",
+  },
+];
 
 // --- Tests ---
 
@@ -171,7 +192,7 @@ describe("sendInvitation", () => {
   // ── Authorization & Business Rules ────────────────────────────────────────
 
   describe("Authorization and validation checks", () => {
-    it("returns 401 when sender is not the project owner", async () => {
+    it("returns 401 when sender has no matching member row", async () => {
       const req = makeReq(
         { user_id: 1, position: "Developer", to_user_id: 2 },
         { p_id: "15" },
@@ -179,7 +200,7 @@ describe("sendInvitation", () => {
       const { res, status, json } = mockResponse();
       const next = mockNext();
 
-      vi.mocked(isProjectOwner).mockResolvedValueOnce(false);
+      vi.mocked(isProjectOwner).mockResolvedValueOnce([]);
 
       await sendInvitation(req, res, next);
 
@@ -192,7 +213,38 @@ describe("sendInvitation", () => {
       });
       expect(findUserById).not.toHaveBeenCalled();
       expect(isUserAlreadyGotInvite).not.toHaveBeenCalled();
+      expect(getProjectName).not.toHaveBeenCalled();
       expect(writeNewInvite).not.toHaveBeenCalled();
+      expect(pushExpoNotification).not.toHaveBeenCalled();
+      expect(next).not.toHaveBeenCalled();
+    });
+
+    it("returns 401 when sender is not the project owner", async () => {
+      const req = makeReq(
+        { user_id: 1, position: "Developer", to_user_id: 2 },
+        { p_id: "15" },
+      );
+      const { res, status, json } = mockResponse();
+      const next = mockNext();
+
+      vi.mocked(isProjectOwner).mockResolvedValueOnce([
+        { user_name: "Bob", is_owner: false },
+      ]);
+
+      await sendInvitation(req, res, next);
+
+      expect(isProjectOwner).toHaveBeenCalledWith(1, 15);
+      expect(status).toHaveBeenCalledWith(401);
+      expect(json).toHaveBeenCalledWith({
+        ok: false,
+        msg: "You are not be able to edit this project",
+        data: [],
+      });
+      expect(findUserById).not.toHaveBeenCalled();
+      expect(isUserAlreadyGotInvite).not.toHaveBeenCalled();
+      expect(getProjectName).not.toHaveBeenCalled();
+      expect(writeNewInvite).not.toHaveBeenCalled();
+      expect(pushExpoNotification).not.toHaveBeenCalled();
       expect(next).not.toHaveBeenCalled();
     });
 
@@ -204,7 +256,7 @@ describe("sendInvitation", () => {
       const { res, status, json } = mockResponse();
       const next = mockNext();
 
-      vi.mocked(isProjectOwner).mockResolvedValueOnce(true);
+      vi.mocked(isProjectOwner).mockResolvedValueOnce(mockOwner);
       vi.mocked(findUserById).mockResolvedValueOnce([]);
 
       await sendInvitation(req, res, next);
@@ -217,7 +269,9 @@ describe("sendInvitation", () => {
         data: [],
       });
       expect(isUserAlreadyGotInvite).not.toHaveBeenCalled();
+      expect(getProjectName).not.toHaveBeenCalled();
       expect(writeNewInvite).not.toHaveBeenCalled();
+      expect(pushExpoNotification).not.toHaveBeenCalled();
       expect(next).not.toHaveBeenCalled();
     });
 
@@ -229,7 +283,7 @@ describe("sendInvitation", () => {
       const { res, status, json } = mockResponse();
       const next = mockNext();
 
-      vi.mocked(isProjectOwner).mockResolvedValueOnce(true);
+      vi.mocked(isProjectOwner).mockResolvedValueOnce(mockOwner);
       vi.mocked(findUserById).mockResolvedValueOnce(mockFoundUser);
 
       await sendInvitation(req, res, next);
@@ -242,7 +296,9 @@ describe("sendInvitation", () => {
         data: [],
       });
       expect(isUserAlreadyGotInvite).not.toHaveBeenCalled();
+      expect(getProjectName).not.toHaveBeenCalled();
       expect(writeNewInvite).not.toHaveBeenCalled();
+      expect(pushExpoNotification).not.toHaveBeenCalled();
       expect(next).not.toHaveBeenCalled();
     });
 
@@ -254,7 +310,7 @@ describe("sendInvitation", () => {
       const { res, status, json } = mockResponse();
       const next = mockNext();
 
-      vi.mocked(isProjectOwner).mockResolvedValueOnce(true);
+      vi.mocked(isProjectOwner).mockResolvedValueOnce(mockOwner);
       vi.mocked(findUserById).mockResolvedValueOnce(mockFoundUser);
       vi.mocked(isUserAlreadyGotInvite).mockResolvedValueOnce([
         { inbox_id: 77 },
@@ -269,7 +325,9 @@ describe("sendInvitation", () => {
         msg: "ALREADY_GOT_INVITATION",
         data: [],
       });
+      expect(getProjectName).not.toHaveBeenCalled();
       expect(writeNewInvite).not.toHaveBeenCalled();
+      expect(pushExpoNotification).not.toHaveBeenCalled();
       expect(next).not.toHaveBeenCalled();
     });
   });
@@ -277,7 +335,7 @@ describe("sendInvitation", () => {
   // ── Success Cases ─────────────────────────────────────────────────────────
 
   describe("Success", () => {
-    it("creates invitation with trimmed position and returns 200", async () => {
+    it("creates invitation with trimmed position without push notification when expo_push_token is null", async () => {
       const req = makeReq(
         { user_id: 1, position: "  Backend Dev  ", to_user_id: 2 },
         { p_id: "30" },
@@ -285,9 +343,12 @@ describe("sendInvitation", () => {
       const { res, status, json } = mockResponse();
       const next = mockNext();
 
-      vi.mocked(isProjectOwner).mockResolvedValueOnce(true);
+      vi.mocked(isProjectOwner).mockResolvedValueOnce(mockOwner);
       vi.mocked(findUserById).mockResolvedValueOnce(mockFoundUser);
       vi.mocked(isUserAlreadyGotInvite).mockResolvedValueOnce([]);
+      vi.mocked(getProjectName).mockResolvedValueOnce([
+        { project_name: "Project Pegasus" },
+      ]);
       vi.mocked(writeNewInvite).mockResolvedValueOnce();
 
       await sendInvitation(req, res, next);
@@ -295,7 +356,45 @@ describe("sendInvitation", () => {
       expect(isProjectOwner).toHaveBeenCalledWith(1, 30);
       expect(findUserById).toHaveBeenCalledWith(2);
       expect(isUserAlreadyGotInvite).toHaveBeenCalledWith(30, 2);
+      expect(getProjectName).toHaveBeenCalledWith(30);
       expect(writeNewInvite).toHaveBeenCalledWith(30, 1, "Backend Dev", 2);
+      expect(pushExpoNotification).not.toHaveBeenCalled();
+      expect(status).toHaveBeenCalledWith(200);
+      expect(json).toHaveBeenCalledWith({
+        ok: false,
+        msg: "Send invitation success",
+        data: [],
+      });
+      expect(next).not.toHaveBeenCalled();
+    });
+
+    it("creates invitation and sends Expo push notification when expo_push_token exists", async () => {
+      const req = makeReq(
+        { user_id: 1, position: "  Backend Dev  ", to_user_id: 2 },
+        { p_id: "30" },
+      );
+      const { res, status, json } = mockResponse();
+      const next = mockNext();
+
+      vi.mocked(isProjectOwner).mockResolvedValueOnce(mockOwner);
+      vi.mocked(findUserById).mockResolvedValueOnce(mockFoundUserWithPushToken);
+      vi.mocked(isUserAlreadyGotInvite).mockResolvedValueOnce([]);
+      vi.mocked(getProjectName).mockResolvedValueOnce([
+        { project_name: "Project Pegasus" },
+      ]);
+      vi.mocked(writeNewInvite).mockResolvedValueOnce();
+      vi.mocked(pushExpoNotification).mockResolvedValueOnce(undefined);
+
+      await sendInvitation(req, res, next);
+
+      expect(getProjectName).toHaveBeenCalledWith(30);
+      expect(writeNewInvite).toHaveBeenCalledWith(30, 1, "Backend Dev", 2);
+      expect(pushExpoNotification).toHaveBeenCalledWith({
+        to: "ExponentPushToken[abc123]",
+        title: "Alice invited you to join",
+        body: "Project Pegasus • Role: Backend Dev",
+        data: { screen: "inbox" },
+      });
       expect(status).toHaveBeenCalledWith(200);
       expect(json).toHaveBeenCalledWith({
         ok: false,
@@ -336,7 +435,7 @@ describe("sendInvitation", () => {
       const next = mockNext();
       const dbError = new Error("Find user error");
 
-      vi.mocked(isProjectOwner).mockResolvedValueOnce(true);
+      vi.mocked(isProjectOwner).mockResolvedValueOnce(mockOwner);
       vi.mocked(findUserById).mockRejectedValueOnce(dbError);
 
       await sendInvitation(req, res, next);
@@ -355,14 +454,37 @@ describe("sendInvitation", () => {
       const next = mockNext();
       const dbError = new Error("Check invite error");
 
-      vi.mocked(isProjectOwner).mockResolvedValueOnce(true);
+      vi.mocked(isProjectOwner).mockResolvedValueOnce(mockOwner);
       vi.mocked(findUserById).mockResolvedValueOnce(mockFoundUser);
       vi.mocked(isUserAlreadyGotInvite).mockRejectedValueOnce(dbError);
 
       await sendInvitation(req, res, next);
 
       expect(next).toHaveBeenCalledWith(dbError);
+      expect(getProjectName).not.toHaveBeenCalled();
       expect(writeNewInvite).not.toHaveBeenCalled();
+      expect(status).not.toHaveBeenCalled();
+    });
+
+    it("calls next with error when getProjectName throws", async () => {
+      const req = makeReq(
+        { user_id: 1, position: "Developer", to_user_id: 2 },
+        { p_id: "30" },
+      );
+      const { res, status } = mockResponse();
+      const next = mockNext();
+      const dbError = new Error("Get project name error");
+
+      vi.mocked(isProjectOwner).mockResolvedValueOnce(mockOwner);
+      vi.mocked(findUserById).mockResolvedValueOnce(mockFoundUser);
+      vi.mocked(isUserAlreadyGotInvite).mockResolvedValueOnce([]);
+      vi.mocked(getProjectName).mockRejectedValueOnce(dbError);
+
+      await sendInvitation(req, res, next);
+
+      expect(next).toHaveBeenCalledWith(dbError);
+      expect(writeNewInvite).not.toHaveBeenCalled();
+      expect(pushExpoNotification).not.toHaveBeenCalled();
       expect(status).not.toHaveBeenCalled();
     });
 
@@ -375,14 +497,42 @@ describe("sendInvitation", () => {
       const next = mockNext();
       const dbError = new Error("Insert invite error");
 
-      vi.mocked(isProjectOwner).mockResolvedValueOnce(true);
+      vi.mocked(isProjectOwner).mockResolvedValueOnce(mockOwner);
       vi.mocked(findUserById).mockResolvedValueOnce(mockFoundUser);
       vi.mocked(isUserAlreadyGotInvite).mockResolvedValueOnce([]);
+      vi.mocked(getProjectName).mockResolvedValueOnce([
+        { project_name: "Project Pegasus" },
+      ]);
       vi.mocked(writeNewInvite).mockRejectedValueOnce(dbError);
 
       await sendInvitation(req, res, next);
 
       expect(next).toHaveBeenCalledWith(dbError);
+      expect(pushExpoNotification).not.toHaveBeenCalled();
+      expect(status).not.toHaveBeenCalled();
+    });
+
+    it("calls next with error when pushExpoNotification throws", async () => {
+      const req = makeReq(
+        { user_id: 1, position: "Developer", to_user_id: 2 },
+        { p_id: "30" },
+      );
+      const { res, status } = mockResponse();
+      const next = mockNext();
+      const pushError = new Error("Push notification error");
+
+      vi.mocked(isProjectOwner).mockResolvedValueOnce(mockOwner);
+      vi.mocked(findUserById).mockResolvedValueOnce(mockFoundUserWithPushToken);
+      vi.mocked(isUserAlreadyGotInvite).mockResolvedValueOnce([]);
+      vi.mocked(getProjectName).mockResolvedValueOnce([
+        { project_name: "Project Pegasus" },
+      ]);
+      vi.mocked(writeNewInvite).mockResolvedValueOnce();
+      vi.mocked(pushExpoNotification).mockRejectedValueOnce(pushError);
+
+      await sendInvitation(req, res, next);
+
+      expect(next).toHaveBeenCalledWith(pushError);
       expect(status).not.toHaveBeenCalled();
     });
   });
