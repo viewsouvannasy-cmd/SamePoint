@@ -14,6 +14,9 @@ export default defineConfig({
       NODE_ENV: "test",
       GOOGLE_CLIENT_WEB_ID: "web-id",
       GOOGLE_CLIENT_IOS_ID: "ios-id",
+      CLOUDINARY_CLOUD_NAME: "cloude-name",
+      CLOUDINARY_API_KEY: "123",
+      CLOUDINARY_API_SECRET: "123",
     },
   },
 });

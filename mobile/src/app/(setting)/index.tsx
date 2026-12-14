@@ -62,7 +62,12 @@ const Setting = () => {
             {!userData ? (
               <View className="size-16 rounded-full bg-gray-300" />
             ) : (
-              <Avatar seed={userData?.avatar_seed} size={55} dark={isDark} />
+              <Avatar
+                seed={userData?.avatar_seed}
+                size={55}
+                dark={isDark}
+                ring={false}
+              />
             )}
 
             <View className="flex-1">
@@ -83,7 +88,10 @@ const Setting = () => {
             </View>
           </View>
 
-          <Pressable className="bg-background border-border shrink-0 rounded-full border p-3">
+          <Pressable
+            onPress={() => router.push("/(setting)/edit-profile")}
+            className="bg-background border-border active:bg-border shrink-0 rounded-full border p-3"
+          >
             <Icon name="camera" color={isDark ? "#fff" : "#000"} />
           </Pressable>
         </View>

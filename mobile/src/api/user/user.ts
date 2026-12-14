@@ -8,6 +8,7 @@ import queryClient from "@/config/query-client";
 // func
 import {
   acceptInvite,
+  changeProfile,
   changeUserName,
   declineInvite,
   getInviteData,
@@ -72,4 +73,12 @@ export const useDeclinedInvite = () => {
       queryClient.invalidateQueries({ queryKey: [...USER, "inbox-invite"] });
     },
   });
+};
+
+export const useChangeProfile = () => {
+  return useMutation<void, AxiosError<CommonResponse>, { new_profile: string }>(
+    {
+      mutationFn: (variable) => changeProfile(false, variable),
+    },
+  );
 };

@@ -1,8 +1,10 @@
 import { Router } from "express";
+import multer from "multer";
 
 // controllers
 import {
   acceptInvite,
+  changeProfile,
   changeUserName,
   declineInvite,
   getInvitation,
@@ -12,6 +14,8 @@ import {
 
 const route = Router();
 
+const upload = multer();
+
 route.get("/", getUserInfo);
 route.get("/profile", getUserProfile);
 
@@ -20,5 +24,6 @@ route.post("/invitation/:inbox_id/accept", acceptInvite);
 route.post("/invitation/:inbox_id/decline", declineInvite);
 
 route.put("/user-name", changeUserName);
+route.put("/profile", upload.single("new_profile"), changeProfile);
 
 export default route;

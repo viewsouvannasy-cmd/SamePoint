@@ -19,5 +19,11 @@ export function renderUserScreen(isDark: boolean) {
       name="(setting)/archive-project"
       options={normalOptionHeader(isDark, { title: "Archive projects" })}
     />,
+
+    <Stack.Screen
+      key="edit-profile"
+      name="(setting)/edit-profile"
+      options={normalOptionHeader(isDark, { title: "Edit profile" })}
+    />,
   ];
 }
