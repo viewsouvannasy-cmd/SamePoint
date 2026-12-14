@@ -76,7 +76,6 @@ const updateExpoPushToken = async (
   next: NextFunction,
 ) => {
   try {
-    console.log(req.body);
     const parse = updateExpoPushTokenSchema.safeParse(req.body);
 
     if (!parse.success) {

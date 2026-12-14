@@ -15,10 +15,12 @@ import {
   changeUserNameSchema,
   acceptInviteSchema,
   InviteSchema,
+  changeProfileSchema,
 } from "../../validation/user-valid.js";
 
 // types
 import type { Request, Response, NextFunction } from "express";
+import { uploadFileToCloudinary } from "../../configs/cloudinary.js";
 
 const getUserProfile = async (
   req: Request,
@@ -215,6 +217,37 @@ const declineInvite = async (
   }
 };
 
+const changeProfile = async (
+  req: Request,
+  res: Response,
+  next: NextFunction,
+) => {
+  try {
+    const parse = changeProfileSchema.safeParse({
+      user_id: req.body.user_id,
+      new_profile: req.file,
+    });
+
+    if (!parse.success) {
+      return res
+        .status(400)
+        .json({ ok: false, msg: parse.error.issues[0].message, data: [] });
+    }
+
+    const { user_id, new_profile } = parse.data;
+
+    // upload file to cloudinary
+    const result = await uploadFileToCloudinary(new_profile.buffer, user_id);
+
+    console.log(result);
+    res
+      .status(202)
+      .json({ ok: true, msg: "Change profile success", data: user_id });
+  } catch (error) {
+    next(error);
+  }
+};
+
 export {
   getUserInfo,
   getUserProfile,
@@ -222,4 +255,5 @@ export {
   acceptInvite,
   declineInvite,
   getInvitation,
+  changeProfile,
 };
