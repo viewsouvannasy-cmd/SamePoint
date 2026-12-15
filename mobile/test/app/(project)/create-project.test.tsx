@@ -23,8 +23,6 @@ const mockedIsAxiosError = jest.mocked(isAxiosError);
 // keeping every branch exercised without needing RNTL rendering.
 // ─────────────────────────────────────────────────────────────────────────────
 
-type ErrorResponse = { point: string; content: string } | null;
-
 function makeHandleCreateProject({
   inputProjectName,
   inputDescribe,
