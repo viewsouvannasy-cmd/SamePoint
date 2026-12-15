@@ -28,7 +28,7 @@ export const readUserProfile = async (user_id: number) => {
         profile_url
     FROM users  
     WHERE user_id = ${user_id}
-    `) as [{ avatar_seed: string; profile_url: string }] | [];
+    `) as [{ avatar_seed: string; profile_url: string | null }] | [];
 };
 
 export const updateUserName = async (user_id: number, new_name: string) => {
@@ -46,17 +46,18 @@ export const getInviteData = async (user_id: number) => {
         i.inbox_id,
         i.p_id,
         p.project_name,
-        us.user_name as user_send_invite_name,
-        us.avatar_seed as user_send_invite_seed,
+        u.user_name as user_send_invite_name,
+        u.avatar_seed as user_send_invite_seed,
+        u.profile_url as user_send_invite_profile_url,
         i.position,
         i.status,
         i.create_at
     FROM inboxs AS i
-    INNER JOIN users AS us
-        ON i.user_send_invite = us.user_id
+    INNER JOIN users AS u
+        ON i.user_send_invite = u.user_id
     INNER JOIN projects AS p 
         ON i.p_id = p.p_id
-    WHERE user_receive_invite = ${user_id}
+    WHERE i.user_receive_invite = ${user_id}
     ORDER BY i.create_at DESC
     `) as InboxInvite[];
 };
@@ -81,4 +82,15 @@ export const updateInviteStatus = async (
     SET status  = ${status}
     WHERE inbox_id = ${inbox_id}
     `;
+};
+
+export const updateUserProfileUrl = async (
+  user_id: number,
+  url: string | null,
+) => {
+  await write_sql`
+  UPDATE users 
+  SET profile_url = ${url}
+  WHERE user_id = ${user_id}
+  `;
 };

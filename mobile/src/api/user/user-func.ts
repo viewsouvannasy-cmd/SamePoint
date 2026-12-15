@@ -1,5 +1,6 @@
 // library
 import axios, { isAxiosError } from "axios";
+import * as FileSystem from "expo-file-system/legacy";
 
 // utils
 import { handleAccessTokenError } from "@/utils/handleError";
@@ -125,6 +126,46 @@ const declineInvite = async (
   }
 };
 
+const changeProfile = async (
+  isRetry = false,
+  { new_profile }: { new_profile: string },
+): Promise<void> => {
+  try {
+    const accessToken = getAccessToken();
+    const res = await FileSystem.uploadAsync(
+      `${SERVER_HOST}/api/v1/user/profile`,
+      new_profile,
+      {
+        httpMethod: "PUT",
+        uploadType: FileSystem.FileSystemUploadType.MULTIPART,
+        fieldName: "new_profile",
+        mimeType: "image/jpeg",
+        headers: { Authorization: `Bearer ${accessToken}` },
+      },
+    );
+    if (res.status < 200 || res.status >= 300) {
+      throw new Error(`Upload failed: ${res.status} ${res.body}`);
+    }
+  } catch (error) {
+    return await handleAccessTokenError(error, isRetry, () =>
+      changeProfile(true, { new_profile }),
+    );
+  }
+};
+
+const removeProfile = async (isRetry = false): Promise<void> => {
+  try {
+    const accessToken = getAccessToken();
+    await axios.delete(`${SERVER_HOST}/api/v1/user/profile`, {
+      headers: { Authorization: `Bearer ${accessToken}` },
+    });
+  } catch (error) {
+    return await handleAccessTokenError(error, isRetry, () =>
+      removeProfile(true),
+    );
+  }
+};
+
 export {
   getUserData,
   getUserProfile,
@@ -132,4 +173,6 @@ export {
   getInviteData,
   acceptInvite,
   declineInvite,
+  changeProfile,
+  removeProfile,
 };

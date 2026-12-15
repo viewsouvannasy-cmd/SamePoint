@@ -8,11 +8,13 @@ import queryClient from "@/config/query-client";
 // func
 import {
   acceptInvite,
+  changeProfile,
   changeUserName,
   declineInvite,
   getInviteData,
   getUserData,
   getUserProfile,
+  removeProfile,
 } from "./user-func";
 
 // key
@@ -70,6 +72,28 @@ export const useDeclinedInvite = () => {
     mutationFn: (variable) => declineInvite(false, variable),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: [...USER, "inbox-invite"] });
+    },
+  });
+};
+
+export const useChangeProfile = () => {
+  return useMutation<void, AxiosError<CommonResponse>, { new_profile: string }>(
+    {
+      mutationFn: (variable) => changeProfile(false, variable),
+      onSuccess: () => {
+        queryClient.invalidateQueries({ queryKey: PROJECT });
+        queryClient.invalidateQueries({ queryKey: USER });
+      },
+    },
+  );
+};
+
+export const useRemoveProfile = () => {
+  return useMutation<void, AxiosError<CommonResponse>>({
+    mutationFn: () => removeProfile(false),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: PROJECT });
+      queryClient.invalidateQueries({ queryKey: USER });
     },
   });
 };

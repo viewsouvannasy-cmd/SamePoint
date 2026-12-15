@@ -9,6 +9,7 @@ const readProjectMembers = async (p_id: number) => {
     m.m_id,
     u.user_name,
     u.avatar_seed,
+    u.profile_url,
     m.position
   FROM members AS m
   INNER JOIN users AS u 
@@ -63,13 +64,14 @@ const readMemberDetail = async (m_id: number) => {
   m.m_id, 
   u.user_name,
   u.avatar_seed,
+  u.profile_url,
   m.position,
   m.create_at
   FROM members as m
   INNER JOIN users as u 
     ON m.user_id = u.user_id 
   WHERE m_id = ${m_id}
-  `) as [MemberDetail];
+  `) as MemberDetail[];
 };
 
 const updateMemberPosition = async (m_id: number, new_position: string) => {

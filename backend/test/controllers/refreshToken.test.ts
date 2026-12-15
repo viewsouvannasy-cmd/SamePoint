@@ -184,6 +184,7 @@ describe("refreshToken", () => {
         {
           refresh_token_mobile: "hashed_mobile",
           refresh_token_web: "hashed_web",
+          expo_push_token: null,
         },
       ]);
       vi.mocked(bcrypt.compare).mockResolvedValueOnce(false as never);
@@ -214,6 +215,7 @@ describe("refreshToken", () => {
         {
           refresh_token_mobile: "hashed_mobile",
           refresh_token_web: "hashed_web",
+          expo_push_token: null,
         },
       ]);
       vi.mocked(bcrypt.compare).mockResolvedValueOnce(true as never);
@@ -248,6 +250,7 @@ describe("refreshToken", () => {
         {
           refresh_token_mobile: "hashed_mobile",
           refresh_token_web: "hashed_web",
+          expo_push_token: null,
         },
       ]);
       vi.mocked(bcrypt.compare).mockResolvedValueOnce(false as never);
@@ -277,6 +280,7 @@ describe("refreshToken", () => {
         {
           refresh_token_mobile: "hashed_mobile",
           refresh_token_web: "hashed_web",
+          expo_push_token: null,
         },
       ]);
       vi.mocked(bcrypt.compare).mockResolvedValueOnce(true as never);

@@ -17,7 +17,8 @@
         "foregroundImage": "./assets/logo/same-point-logo-android.png"
       },
       "predictiveBackGestureEnabled": false,
-      "package": "com.vview.samepoint"
+      "package": "com.vview.samepoint",
+      "googleServicesFile": "./google-services.json"
     },
     "web": {
       "output": "server",

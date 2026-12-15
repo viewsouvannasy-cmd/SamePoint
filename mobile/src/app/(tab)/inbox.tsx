@@ -10,8 +10,8 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import Animated from "react-native-reanimated";
 
 // components
-import { Header } from "@/components/app/Header";
-import InboxItem from "@/components/app/inbox/InboxItem";
+import { Header } from "@/components/app/(tab)/Header";
+import InboxItem from "@/components/app/(tab)/inbox/InboxItem";
 
 //  api
 import { useGetInviteData } from "@/api/user/user";

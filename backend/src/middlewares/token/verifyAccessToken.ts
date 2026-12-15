@@ -60,4 +60,33 @@ const verifyAccessToken = (req: Request, res: Response, next: NextFunction) => {
   }
 };
 
+// this function is use to verify token again when it have some middleware
+// that overwirte the body , it will lost user data from the first verify
+// do not worry about checking validation
+// ===== this function is alway have to call before the first verify ===== //
+export const overVerifyAccessToken = (
+  req: Request,
+  res: Response,
+  next: NextFunction,
+) => {
+  const authHeader = req.headers["authorization"];
+  if (!authHeader) {
+    return res.status(401).json({
+      ok_verify_token: false,
+      msg: "no have token provided",
+      data: "",
+    });
+  }
+  const token = authHeader.split(" ")[1];
+  const payload = jwt.verify(
+    token,
+    getEnv("ACCESS_TOKEN_SECRET"),
+  ) as JwtPayload;
+  req.body = {
+    ...req.body,
+    user_id: payload.user_id,
+  };
+  next();
+};
+
 export default verifyAccessToken;

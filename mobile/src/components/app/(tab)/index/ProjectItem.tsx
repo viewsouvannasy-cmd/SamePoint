@@ -1,10 +1,9 @@
 // library
-import { View, Text, useColorScheme, Pressable } from "react-native";
+import { View, Text, Pressable } from "react-native";
 import { useRouter } from "expo-router";
 
 // components
-
-import Avatar from "@/components/avatar/Avatar";
+import { UserProfile } from "@/components/avatar/UserProfile";
 
 // main components
 import { StatusTasks } from "./StatusTasks";
@@ -17,9 +16,6 @@ interface ProjectItemProps {
 }
 
 export function ProjectItem({ item }: ProjectItemProps) {
-  const colorScheme = useColorScheme();
-  const isDark = colorScheme === "dark";
-
   const router = useRouter();
 
   const isAllEmpty =
@@ -81,14 +77,19 @@ export function ProjectItem({ item }: ProjectItemProps) {
       <View className="mt-2 flex-row items-center justify-between">
         <View className="flex-row items-center gap-2">
           <View className="flex-row">
-            {item?.member_seeds?.slice(0, 4).map((seed, index) => {
+            {item?.member_seeds?.slice(0, 4).map((item, index) => {
               return (
                 <View
                   key={index}
                   className="bg-card-project rounded-full p-0.75"
                   style={{ marginLeft: index === 0 ? 0 : -12 }}
                 >
-                  <Avatar seed={seed} dark={isDark} size={27} ring={false} />
+                  <UserProfile
+                    avatar_seed={item.avatar_seed}
+                    url={item.profile_url}
+                    size={27}
+                    ring={false}
+                  />
                 </View>
               );
             })}

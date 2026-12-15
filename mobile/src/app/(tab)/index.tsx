@@ -19,8 +19,8 @@ import { useState } from "react";
 import Icon from "@/components/icon/Icon";
 
 // main components
-import { Header } from "@/components/app/Header";
-import { ProjectItem } from "@/components/app/index/ProjectItem";
+import { Header } from "@/components/app/(tab)/Header";
+import { ProjectItem } from "@/components/app/(tab)/index/ProjectItem";
 
 // api
 import { useGetProjectListDate, useSearchProject } from "@/api/project/project";
@@ -39,7 +39,7 @@ function Project() {
 
   const { data: searchData } = useSearchProject(inputSearch);
 
-  // make search bar disappear when scroll dup
+  // make search bar disappear when scroll up
   const translateY = useSharedValue(0);
   const lastY = useSharedValue(0);
   const onScroll = useAnimatedScrollHandler({

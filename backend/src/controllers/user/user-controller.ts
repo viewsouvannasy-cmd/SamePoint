@@ -6,6 +6,7 @@ import {
   readUserProfile,
   updateInviteStatus,
   updateUserName,
+  updateUserProfileUrl,
 } from "./user-query.js";
 import { writeNewMember } from "../../utils/query/insert.js";
 
@@ -15,7 +16,14 @@ import {
   changeUserNameSchema,
   acceptInviteSchema,
   InviteSchema,
+  changeProfileSchema,
 } from "../../validation/user-valid.js";
+
+// config
+import {
+  destoryProfile,
+  uploadFileToCloudinary,
+} from "../../configs/cloudinary.js";
 
 // types
 import type { Request, Response, NextFunction } from "express";
@@ -215,6 +223,66 @@ const declineInvite = async (
   }
 };
 
+const changeProfile = async (
+  req: Request,
+  res: Response,
+  next: NextFunction,
+) => {
+  try {
+    const parse = changeProfileSchema.safeParse({
+      user_id: req.body.user_id,
+      new_profile: req.file,
+    });
+
+    if (!parse.success) {
+      return res
+        .status(400)
+        .json({ ok: false, msg: parse.error.issues[0].message, data: [] });
+    }
+
+    const { user_id, new_profile } = parse.data;
+
+    // upload file to cloudinary
+    const result = await uploadFileToCloudinary(new_profile.buffer, user_id);
+
+    // update url profile to database
+    await updateUserProfileUrl(user_id, result.secure_url);
+
+    res
+      .status(202)
+      .json({ ok: true, msg: "Change profile success", data: user_id });
+  } catch (error) {
+    next(error);
+  }
+};
+
+const removeProfile = async (
+  req: Request,
+  res: Response,
+  next: NextFunction,
+) => {
+  try {
+    const parse = getUserInfoSchema.safeParse(req.body);
+    if (!parse.success) {
+      return res
+        .status(401)
+        .json({ ok: false, msg: parse.error.issues[0].message, data: [] });
+    }
+
+    const { user_id } = parse.data;
+
+    // delete profile in cloudinary
+    await destoryProfile(user_id);
+
+    // update profile url to null in the database
+    await updateUserProfileUrl(user_id, null);
+
+    res.status(202).json({ ok: true, msg: "Remove profile success", data: [] });
+  } catch (error) {
+    next(error);
+  }
+};
+
 export {
   getUserInfo,
   getUserProfile,
@@ -222,4 +290,6 @@ export {
   acceptInvite,
   declineInvite,
   getInvitation,
+  changeProfile,
+  removeProfile,
 };

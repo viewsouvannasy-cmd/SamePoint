@@ -2,9 +2,10 @@ import { View, Text, TextInput, useColorScheme, Pressable } from "react-native";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useState } from "react";
+import dayjs from "dayjs";
 
 // components
-import Avatar from "@/components/avatar/Avatar";
+import { UserProfile } from "@/components/avatar/UserProfile";
 import Icon from "@/components/icon/Icon";
 import SipnnerLoad from "@/components/load-state/SipnnerLoad";
 import LoadingDots from "@/components/load-state/LoadingDots";
@@ -87,7 +88,12 @@ const Member = () => {
         <View className="bg-background-secondary-muted gap-3 rounded-3xl p-4">
           <View className="flex-row items-center gap-4">
             <View className="bg-border h-14 w-14 items-center justify-center rounded-full">
-              {memberData && <Avatar seed={memberData?.avatar_seed} />}
+              {memberData && (
+                <UserProfile
+                  avatar_seed={memberData.avatar_seed}
+                  url={memberData.profile_url}
+                />
+              )}
             </View>
             <View>
               <Text className="text-foreground text-2xl font-semibold">
@@ -101,7 +107,7 @@ const Member = () => {
           <View className="border-border flex-row items-center justify-between border-t pt-2">
             <Text className="text-foreground-secondary">Joined</Text>
             <Text className="text-foreground font-medium">
-              {String(memberData?.create_at).split("T")[0]}
+              {dayjs(memberData?.create_at).format("MMM D, YYYY")}
             </Text>
           </View>
         </View>

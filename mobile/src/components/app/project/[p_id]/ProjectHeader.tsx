@@ -1,13 +1,11 @@
-import { View, Text, useColorScheme, Platform } from "react-native";
+import { View, Text, Platform } from "react-native";
 
 // context
 import { useCurrentMember } from "@/context/useCurrentMember";
 
-import Avatar from "@/components/avatar/Avatar";
+import { UserProfile } from "@/components/avatar/UserProfile";
 
 export function ProjectHeader() {
-  const colorScheme = useColorScheme();
-  const isDark = colorScheme === "dark";
   const { data } = useCurrentMember();
 
   return (
@@ -28,10 +26,15 @@ export function ProjectHeader() {
       </View>
 
       <View className="flex-row items-center">
-        {data?.member_seeds?.slice(0, 3).map((seed, index) => {
+        {data?.member_seeds?.slice(0, 3).map((item, index) => {
           return (
             <View key={index} className="bg-background -ml-5 rounded-full p-1">
-              <Avatar seed={seed} dark={isDark} size={33} ring={false} />
+              <UserProfile
+                avatar_seed={item.avatar_seed}
+                url={item.profile_url}
+                size={33}
+                ring={false}
+              />
             </View>
           );
         })}
