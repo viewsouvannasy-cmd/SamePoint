@@ -90,6 +90,35 @@ const Setting = () => {
             </Pressable>
 
             <Pressable
+              className={`bg-background-secondary-muted active:bg-border flex-row items-center justify-between px-4 py-3`}
+            >
+              <View className="flex-row items-center gap-3">
+                <View className="flex h-6 w-6 items-center justify-center">
+                  <Icon
+                    name="mail"
+                    size={21}
+                    color={isDark ? "#ffffff" : "#000000"}
+                  />
+                </View>
+                <View>
+                  <Text className="text-foreground text-lg font-medium">
+                    Invites
+                  </Text>
+                  <Text className="text-foreground-secondary text-sm">
+                    Track sent invites
+                  </Text>
+                </View>
+              </View>
+
+              <Icon
+                name="chevron"
+                size={15}
+                strokeWidth={2}
+                color={isDark ? "#b5b5b5" : "#525252"}
+              />
+            </Pressable>
+
+            <Pressable
               onPress={() => {
                 if (!data?.is_owner) return;
                 router.push("/(project)/add-members");
