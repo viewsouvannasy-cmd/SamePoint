@@ -143,12 +143,25 @@ const changeProfile = async (
         headers: { Authorization: `Bearer ${accessToken}` },
       },
     );
-    // if (res.status < 200 || res.status >= 300) {
-    //   throw new Error(`Upload failed: ${res.status} ${res.body}`);
-    // }
+    if (res.status < 200 || res.status >= 300) {
+      throw new Error(`Upload failed: ${res.status} ${res.body}`);
+    }
   } catch (error) {
     return await handleAccessTokenError(error, isRetry, () =>
       changeProfile(true, { new_profile }),
+    );
+  }
+};
+
+const removeProfile = async (isRetry = false): Promise<void> => {
+  try {
+    const accessToken = getAccessToken();
+    await axios.delete(`${SERVER_HOST}/api/v1/user/profile`, {
+      headers: { Authorization: `Bearer ${accessToken}` },
+    });
+  } catch (error) {
+    return await handleAccessTokenError(error, isRetry, () =>
+      removeProfile(true),
     );
   }
 };
@@ -161,4 +174,5 @@ export {
   acceptInvite,
   declineInvite,
   changeProfile,
+  removeProfile,
 };

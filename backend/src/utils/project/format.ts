@@ -14,7 +14,11 @@ import type {
 // format data structure
 export function formatProjectData(
   projectData: ProjectData[],
-  memberSeed: { p_id: number; avatar_seed: string }[],
+  memberSeed: {
+    p_id: number;
+    avatar_seed: string;
+    profile_url: string | null;
+  }[],
   totalEachState: TotalEachState[],
   taskDate: TaskDate[],
 ) {
@@ -22,7 +26,7 @@ export function formatProjectData(
     p_id: number;
     project_name: string;
     describe: string;
-    member_seeds: string[];
+    member_seeds: { avatar_seed: string; profile_url: string | null }[];
     new_task: {
       count: number;
       data: TaskDate[];
@@ -72,7 +76,10 @@ export function formatProjectData(
   // loop memberSeed to push member seed to it own project
   for (const item of memberSeed) {
     const index = exsitItem[item.p_id].index;
-    result[index].member_seeds.push(item.avatar_seed);
+    result[index].member_seeds.push({
+      avatar_seed: item.avatar_seed,
+      profile_url: item.profile_url,
+    });
   }
 
   // loop totalEachState push total to it own state of it own project
@@ -109,7 +116,7 @@ export function formatProjectDetail(user_id: number, data: ProjectDetail[]) {
     describe: string;
     is_owner: boolean;
     is_archive_project: boolean;
-    member_seeds: string[];
+    member_seeds: { avatar_seed: string; profile_url: string | null }[];
   }> = {};
 
   results.p_id = data[0].p_id;
@@ -124,9 +131,15 @@ export function formatProjectDetail(user_id: number, data: ProjectDetail[]) {
     }
     if (results.member_seeds === undefined) {
       results.member_seeds = [];
-      results.member_seeds.push(item.avatar_seed);
+      results.member_seeds.push({
+        avatar_seed: item.avatar_seed,
+        profile_url: item.profile_url,
+      });
     } else {
-      results.member_seeds.push(item.avatar_seed);
+      results.member_seeds.push({
+        avatar_seed: item.avatar_seed,
+        profile_url: item.profile_url,
+      });
     }
   });
 

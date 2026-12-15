@@ -1,9 +1,9 @@
 // library
-import { View, Text, useColorScheme, Pressable } from "react-native";
+import { View, Text, Pressable } from "react-native";
 import { useState } from "react";
 
 // components
-import Avatar from "@/components/avatar/Avatar";
+import { UserProfile } from "@/components/avatar/UserProfile";
 
 // utils
 import { formatInviteTime } from "@/utils/calculate";
@@ -19,9 +19,6 @@ interface InboxItemProps {
 }
 
 const InboxItem = ({ item }: InboxItemProps) => {
-  const colorScheme = useColorScheme();
-  const isDark = colorScheme === "dark";
-
   const [inboxItem, setInboxItem] = useState(item);
   const { mutate: acceptInvite } = useAcceptInvite();
   const { mutate: declineInvite } = useDeclinedInvite();
@@ -52,7 +49,10 @@ const InboxItem = ({ item }: InboxItemProps) => {
 
   return (
     <View className="border-t-border flex-row gap-4 border-t p-5">
-      <Avatar seed={inboxItem.user_send_invite_seed} dark={isDark} />
+      <UserProfile
+        avatar_seed={inboxItem.user_send_invite_seed}
+        url={inboxItem.user_send_invite_profile_url}
+      />
       <View className="flex-1">
         <View className="flex-row items-start justify-between gap-3">
           <View className="flex-1">

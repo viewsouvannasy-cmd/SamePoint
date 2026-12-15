@@ -33,6 +33,7 @@ export interface InboxInvite {
   project_name: string;
   user_send_invite_name: string;
   user_send_invite_seed: string;
+  user_send_invite_profile_url: string | null;
   position: string;
   status: "pending" | "accepted" | "declined";
   creaet_at: Date;
@@ -44,6 +45,7 @@ export interface ProjectDetail {
   project_name: string;
   describe: string;
   user_id: number;
+  profile_url: string | null;
   is_owner: boolean;
   is_archive_project: boolean;
   avatar_seed: string;
@@ -53,6 +55,7 @@ export interface ProjectMembers {
   m_id: number;
   user_name: string;
   avatar_seed: string;
+  profile_url: string | null;
   position: string;
 }
 
@@ -60,6 +63,7 @@ export interface MemberDetail {
   m_id: number;
   user_name: string;
   avatar_seed: string;
+  profile_url: string | null;
   position: string;
   create_at: Date;
 }

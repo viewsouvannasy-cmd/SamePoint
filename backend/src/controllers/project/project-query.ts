@@ -79,11 +79,12 @@ export const readMemberSeed = async (projectIdList: number[]) => {
 
     SELECT 
         cte_m.p_id,
-        u.avatar_seed
+        u.avatar_seed,
+        u.profile_url
     FROM CTE_memder_of_each_project AS cte_m 
     INNER JOIN users AS u
         ON cte_m.user_id = u.user_id
-    `) as { p_id: number; avatar_seed: string }[];
+    `) as { p_id: number; avatar_seed: string; profile_url: string }[];
 };
 
 export const readTotalTaskOfEachState = async (projectIdList: number[]) => {
@@ -222,6 +223,7 @@ export const readProjectDetail = async (p_id: number) => {
     p.project_name,
     p.describe,
     u.user_id,
+    u.profile_url,
     m.is_owner,
     m.is_archive_project,
     u.avatar_seed

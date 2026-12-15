@@ -12,9 +12,9 @@ import AsyncStorage from "@react-native-async-storage/async-storage";
 import { useRouter } from "expo-router";
 
 // components
-import Avatar from "@/components/avatar/Avatar";
 import Icon from "@/components/icon/Icon";
 import LoadingDots from "@/components/load-state/LoadingDots";
+import { UserProfile } from "@/components/avatar/UserProfile";
 
 // api
 import { useGetUserData } from "@/api/user/user";
@@ -62,10 +62,10 @@ const Setting = () => {
             {!userData ? (
               <View className="size-16 rounded-full bg-gray-300" />
             ) : (
-              <Avatar
-                seed={userData?.avatar_seed}
+              <UserProfile
+                avatar_seed={userData.avatar_seed}
+                url={userData.profile_url}
                 size={55}
-                dark={isDark}
                 ring={false}
               />
             )}
@@ -89,7 +89,15 @@ const Setting = () => {
           </View>
 
           <Pressable
-            onPress={() => router.push("/(setting)/edit-profile")}
+            onPress={() =>
+              router.push({
+                pathname: "/(setting)/edit-profile",
+                params: {
+                  profile_url: userData?.profile_url,
+                  avatar_seed: userData?.avatar_seed,
+                },
+              })
+            }
             className="bg-background border-border active:bg-border shrink-0 rounded-full border p-3"
           >
             <Icon name="camera" color={isDark ? "#fff" : "#000"} />

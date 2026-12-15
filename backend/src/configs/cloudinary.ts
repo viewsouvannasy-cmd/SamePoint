@@ -28,3 +28,13 @@ export function uploadFileToCloudinary(buffer: Buffer, user_id: number) {
     stream.end(buffer);
   });
 }
+
+export const destoryProfile = async (user_id: number) => {
+  const result = await cloudinary.uploader.destroy(`profiles/user_${user_id}`, {
+    invalidate: true, // clear cache
+  });
+
+  if (result.result !== "ok" && result.result !== "not found") {
+    throw new Error(result.result);
+  }
+};

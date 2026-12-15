@@ -2,7 +2,7 @@ export interface ProjectItemData {
   p_id: number;
   project_name: string;
   describe: string;
-  member_seeds: string[];
+  member_seeds: { avatar_seed: string; profile_url: string | null }[];
   new_task: TaskData;
   in_review: TaskData;
   approved: TaskData;
@@ -26,6 +26,7 @@ export interface InboxInvite {
   project_name: string;
   user_send_invite_name: string;
   user_send_invite_seed: string;
+  user_send_invite_profile_url: string | null;
   position: string;
   status: "pending" | "accepted" | "declined";
   create_at: Date;
@@ -38,7 +39,7 @@ export interface ProjectDetail {
   project_name: string;
   is_owner: boolean;
   is_archive_project: boolean;
-  member_seeds: string[];
+  member_seeds: { avatar_seed: string; profile_url: string | null }[];
 }
 
 export interface ProjectArchive {
@@ -57,12 +58,14 @@ export interface ProjectMembers {
   m_id: number;
   user_name: string;
   avatar_seed: string;
+  profile_url: string | null;
   position: string;
 }
 export interface MemberDetail {
   m_id: number;
   user_name: string;
   avatar_seed: string;
+  profile_url: string | null;
   position: string;
   create_at: Date;
 }

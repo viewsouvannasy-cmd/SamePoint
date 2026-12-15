@@ -77,15 +77,23 @@ describe("formatProjectData", () => {
         { p_id: 2, project_name: "Project 2", describe: "" },
       ];
       const memberSeeds = [
-        { p_id: 1, avatar_seed: "seed-user-1" },
-        { p_id: 2, avatar_seed: "seed-user-2" },
-        { p_id: 1, avatar_seed: "seed-user-3" },
+        { p_id: 1, avatar_seed: "seed-user-1", profile_url: "url-user-1" },
+        { p_id: 2, avatar_seed: "seed-user-2", profile_url: "url-user-2" },
+        { p_id: 1, avatar_seed: "seed-user-3", profile_url: "url-user-3" },
       ];
 
       const result = formatProjectData(projects, memberSeeds, [], []);
 
-      expect(result[0].member_seeds).toEqual(["seed-user-1", "seed-user-3"]);
-      expect(result[1].member_seeds).toEqual(["seed-user-2"]);
+      expect(result[0].member_seeds).toEqual([
+        {
+          avatar_seed: "seed-user-1",
+          profile_url: "url-user-1",
+        },
+        {
+          avatar_seed: "seed-user-3",
+          profile_url: "url-user-3",
+        },
+      ]);
     });
   });
 
@@ -243,9 +251,9 @@ describe("formatProjectData", () => {
       ];
 
       const memberSeeds = [
-        { p_id: 10, avatar_seed: "seed-10-a" },
-        { p_id: 20, avatar_seed: "seed-20-a" },
-        { p_id: 10, avatar_seed: "seed-10-b" },
+        { p_id: 10, avatar_seed: "seed-10-a", profile_url: "url-user-1" },
+        { p_id: 20, avatar_seed: "seed-20-a", profile_url: "url-user-2" },
+        { p_id: 10, avatar_seed: "seed-10-b", profile_url: "url-user3" },
       ];
 
       const totalEachState: TotalEachState[] = [
@@ -303,7 +311,10 @@ describe("formatProjectData", () => {
 
       // Project 10 assertions
       expect(result[0].p_id).toBe(10);
-      expect(result[0].member_seeds).toEqual(["seed-10-a", "seed-10-b"]);
+      expect(result[0].member_seeds).toEqual([
+        { avatar_seed: "seed-10-a", profile_url: "url-user-1" },
+        { avatar_seed: "seed-10-b", profile_url: "url-user3" },
+      ]);
       expect(result[0].new_task.count).toBe(2);
       expect(result[0].new_task.data).toHaveLength(1);
       expect(result[0].new_task.data[0].jobs).toBe("Task for P10 new");
@@ -317,7 +328,12 @@ describe("formatProjectData", () => {
 
       // Project 20 assertions
       expect(result[1].p_id).toBe(20);
-      expect(result[1].member_seeds).toEqual(["seed-20-a"]);
+      expect(result[1].member_seeds).toEqual([
+        {
+          avatar_seed: "seed-20-a",
+          profile_url: "url-user-2",
+        },
+      ]);
       expect(result[1].in_review.count).toBe(1);
       expect(result[1].in_review.data).toHaveLength(1);
       expect(result[1].in_review.data[0].jobs).toBe("Task for P20 in review");
