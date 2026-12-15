@@ -3,7 +3,7 @@ import { Pressable, View, Text, useColorScheme } from "react-native";
 import { useRouter } from "expo-router";
 
 // components
-import Avatar from "@/components/avatar/Avatar";
+import { UserProfile } from "@/components/avatar/UserProfile";
 import Icon from "@/components/icon/Icon";
 
 // api
@@ -35,7 +35,11 @@ export function MemberItem({ item }: MemberItemProps) {
     >
       <View className="flex-1 flex-row items-center gap-4">
         <View className="bg-border flex h-11.25 w-11.25 items-center justify-center rounded-full">
-          <Avatar seed={item.avatar_seed} dark={isDark} size={40} />
+          <UserProfile
+            avatar_seed={item.avatar_seed}
+            url={item.profile_url}
+            size={40}
+          />
         </View>
         <View className="flex-1">
           <View className="flex-row items-center gap-2">
@@ -48,7 +52,13 @@ export function MemberItem({ item }: MemberItemProps) {
             </Text>
 
             {item.m_id === data?.m_id && (
-              <Text className="rounded-full bg-purple-200 px-2.5 py-0.5 text-sm font-semibold text-purple-500">
+              <Text
+                className={`rounded-full bg-purple-200 px-2.5 py-0.5 text-sm font-semibold ${
+                  isDark
+                    ? "bg-purple-300 text-purple-500"
+                    : "bg-purple-200 text-purple-500"
+                }`}
+              >
                 You
               </Text>
             )}

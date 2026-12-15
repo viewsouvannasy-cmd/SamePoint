@@ -5,8 +5,8 @@ import { useRouter } from "expo-router";
 import { useGetUserProfile } from "@/api/user/user";
 
 // components
-import Avatar from "@/components/avatar/Avatar";
 import Icon from "@/components/icon/Icon";
+import { UserProfile } from "@/components/avatar/UserProfile";
 
 interface HeaderProps {
   tab: "project" | "inbox" | "insights";
@@ -15,10 +15,10 @@ interface HeaderProps {
 export function Header({ tab }: HeaderProps) {
   const colorScheme = useColorScheme();
   const isDark = colorScheme === "dark";
-
   const router = useRouter();
 
   const { data } = useGetUserProfile();
+  const userData = data?.data[0];
 
   return (
     <View
@@ -36,11 +36,15 @@ export function Header({ tab }: HeaderProps) {
             <Icon name="plus" color={isDark ? "white" : "black"} />
           </Pressable>
         )}
-        {!data ? (
+        {!userData ? (
           <View className="h-10.75 w-10.75 rounded-full bg-gray-400" />
         ) : (
           <Pressable onPress={() => router.push("/(setting)")}>
-            <Avatar seed={data.data[0]?.avatar_seed} size={38} dark={isDark} />
+            <UserProfile
+              avatar_seed={userData.avatar_seed}
+              url={userData.profile_url}
+              size={38}
+            />
           </Pressable>
         )}
       </View>

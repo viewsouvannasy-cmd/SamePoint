@@ -10,11 +10,17 @@ import {
   getInvitation,
   getUserInfo,
   getUserProfile,
+  removeProfile,
 } from "../controllers/user/user-controller.js";
+
+// middleware
+import { overVerifyAccessToken } from "../middlewares/token/verifyAccessToken.js";
 
 const route = Router();
 
-const upload = multer();
+const upload = multer({
+  limits: { fileSize: 5 * 1024 * 1024 },
+});
 
 route.get("/", getUserInfo);
 route.get("/profile", getUserProfile);
@@ -24,6 +30,16 @@ route.post("/invitation/:inbox_id/accept", acceptInvite);
 route.post("/invitation/:inbox_id/decline", declineInvite);
 
 route.put("/user-name", changeUserName);
-route.put("/profile", upload.single("new_profile"), changeProfile);
+
+// the upload middleware is overwrite the body from the first verify
+// so we have to over verify to get user data back
+route.put(
+  "/profile",
+  upload.single("new_profile"),
+  overVerifyAccessToken,
+  changeProfile,
+);
+
+route.delete("/profile", removeProfile);
 
 export default route;

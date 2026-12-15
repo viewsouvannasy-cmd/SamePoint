@@ -5,7 +5,7 @@ import { useState } from "react";
 import dayjs from "dayjs";
 
 // components
-import Avatar from "@/components/avatar/Avatar";
+import { UserProfile } from "@/components/avatar/UserProfile";
 import Icon from "@/components/icon/Icon";
 import SipnnerLoad from "@/components/load-state/SipnnerLoad";
 import LoadingDots from "@/components/load-state/LoadingDots";
@@ -88,7 +88,12 @@ const Member = () => {
         <View className="bg-background-secondary-muted gap-3 rounded-3xl p-4">
           <View className="flex-row items-center gap-4">
             <View className="bg-border h-14 w-14 items-center justify-center rounded-full">
-              {memberData && <Avatar seed={memberData?.avatar_seed} />}
+              {memberData && (
+                <UserProfile
+                  avatar_seed={memberData.avatar_seed}
+                  url={memberData.profile_url}
+                />
+              )}
             </View>
             <View>
               <Text className="text-foreground text-2xl font-semibold">

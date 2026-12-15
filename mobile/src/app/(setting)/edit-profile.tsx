@@ -1,26 +1,42 @@
-import { Pressable, View, Text, useColorScheme, Image } from "react-native";
+import { Pressable, View, Text, useColorScheme } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useState } from "react";
+import { useLocalSearchParams } from "expo-router";
+
 import * as ImagePicker from "expo-image-picker";
 
 // components
-import Avatar from "@/components/avatar/Avatar";
 import Icon from "@/components/icon/Icon";
 import LoadingDots from "@/components/load-state/LoadingDots";
+import { UserProfile } from "@/components/avatar/UserProfile";
 
 // api
-import { useChangeProfile } from "@/api/user/user";
+import { useChangeProfile, useRemoveProfile } from "@/api/user/user";
 
 const EditProfile = () => {
   const colorScheme = useColorScheme();
   const isDark = colorScheme === "dark";
   const insets = useSafeAreaInsets();
 
-  const [image, setImage] = useState<string | null>(null);
+  const { avatar_seed, profile_url } = useLocalSearchParams<{
+    profile_url?: string;
+    avatar_seed: string;
+  }>();
+  // this image this come from search params not current image that user pick
+  const [fromImage, setFromImage] = useState<string | null | undefined>(
+    profile_url,
+  );
 
-  const { mutate, isPending } = useChangeProfile();
+  const [isDone, setIsDone] = useState(false);
+  // current image that user will change profiel to
+  const [pickImage, setPickImage] = useState<string | null>(null);
 
-  const pickImage = async () => {
+  const { mutate: changeProfile, isPending: isPendingChangeProfile } =
+    useChangeProfile();
+  const { mutate: deleteProfile, isPending: isPendingDeleteProfile } =
+    useRemoveProfile();
+
+  const handlePickImage = async () => {
     const result = await ImagePicker.launchImageLibraryAsync({
       mediaTypes: ["images"],
       aspect: [4, 4],
@@ -29,16 +45,32 @@ const EditProfile = () => {
     });
 
     if (!result.canceled) {
-      setImage(result.assets[0].uri);
+      setPickImage(result.assets[0].uri);
     }
   };
 
   const handleChangeProfile = () => {
-    if (!image) return;
+    if (!pickImage) return;
 
-    mutate({
-      new_profile: image,
-    });
+    changeProfile(
+      {
+        new_profile: pickImage,
+      },
+      {
+        onSuccess: () => {
+          setIsDone(true);
+          setTimeout(() => {
+            setIsDone(false);
+            setFromImage(pickImage);
+            setPickImage(null);
+          }, 2000);
+        },
+      },
+    );
+  };
+
+  const handleRemoveProfile = () => {
+    deleteProfile(undefined, { onSuccess: () => setFromImage(null) });
   };
 
   return (
@@ -46,28 +78,17 @@ const EditProfile = () => {
       style={{ paddingBottom: insets.bottom }}
       className="bg-background flex-1 justify-between px-5"
     >
-      <View className="items-end">
-        <Pressable className="bg-background-muted rounded-full px-5 py-3 active:opacity-70">
-          <Text className="text-sm font-medium text-blue-500">
-            Use default avatar
-          </Text>
-        </Pressable>
-      </View>
-
       <View className="mb-40 flex-1 items-center justify-center">
-        <Pressable onPress={pickImage} className="items-center gap-4">
+        <Pressable onPress={handlePickImage} className="items-center gap-4">
           <View className="relative">
-            {!image ? (
-              <Avatar seed="sdf" size={160} dark={isDark} ring={false} />
-            ) : (
-              <Image
-                source={{ uri: image }}
-                className="border-border h-[160px] w-[160px] rounded-full border"
-              />
-            )}
-
+            <UserProfile
+              avatar_seed={avatar_seed}
+              url={!pickImage ? fromImage : pickImage}
+              size={160}
+              ring={false}
+            />
             <Pressable
-              onPress={pickImage}
+              onPress={handlePickImage}
               className="bg-background border-border active:bg-border absolute -right-1 -bottom-1 shrink-0 rounded-full border p-3"
             >
               <Icon name="camera" color={isDark ? "#fff" : "#000"} />
@@ -77,26 +98,61 @@ const EditProfile = () => {
         </Pressable>
       </View>
 
-      <Pressable
-        onPress={handleChangeProfile}
-        className={`bg-background-inverse mb-4 h-14 flex-row items-center justify-center-safe gap-2 rounded-full ${
-          !image ? "opacity-70" : "active:opacity-75"
-        } `}
-      >
-        {!isPending ? (
-          <Text className="text-foreground-inverse text-lg font-semibold">
-            Save changes
-          </Text>
-        ) : (
-          <LoadingDots
-            count={4}
-            size={6}
-            spacing={4}
-            color={colorScheme === "dark" ? "#000" : "#fff"}
-            variant="fade"
+      {fromImage && !pickImage ? (
+        <Pressable
+          onPress={handleRemoveProfile}
+          disabled={isPendingDeleteProfile}
+          className="bg-error-muted mb-4 h-14 flex-row items-center justify-center-safe gap-2 rounded-full"
+        >
+          {!isPendingDeleteProfile ? (
+            <Text className="text-error text-lg font-semibold">
+              Remove profile
+            </Text>
+          ) : (
+            <LoadingDots
+              count={4}
+              size={6}
+              spacing={4}
+              color={colorScheme === "dark" ? "#a72d27" : "#d93025"}
+              variant="fade"
+            />
+          )}
+        </Pressable>
+      ) : !isDone ? (
+        <Pressable
+          onPress={handleChangeProfile}
+          disabled={isPendingChangeProfile}
+          className={`bg-background-inverse mb-4 h-14 flex-row items-center justify-center-safe gap-2 rounded-full ${
+            !pickImage && !isPendingChangeProfile
+              ? "opacity-70"
+              : "active:opacity-70"
+          }`}
+        >
+          {!isPendingChangeProfile ? (
+            <Text className="text-foreground-inverse text-lg font-semibold">
+              Save changes
+            </Text>
+          ) : (
+            <LoadingDots
+              count={4}
+              size={6}
+              spacing={4}
+              color={colorScheme === "dark" ? "#000" : "#fff"}
+              variant="fade"
+            />
+          )}
+        </Pressable>
+      ) : (
+        <View className="mb-4 h-14 flex-row items-center justify-center-safe gap-2">
+          <Icon
+            name="tick"
+            color={colorScheme === "dark" ? "#fff" : "#000"}
+            size={20}
+            strokeWidth={2}
           />
-        )}
-      </Pressable>
+          <Text className="text-foreground text-xl font-semibold">Success</Text>
+        </View>
+      )}
     </View>
   );
 };
