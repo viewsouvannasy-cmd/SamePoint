@@ -52,6 +52,7 @@ export interface SearchUser {
   user_id: number;
   user_name: string;
   avatar_seed: string;
+  profile_url: string | null;
 }
 
 export interface ProjectMembers {
@@ -61,6 +62,7 @@ export interface ProjectMembers {
   profile_url: string | null;
   position: string;
 }
+
 export interface MemberDetail {
   m_id: number;
   user_name: string;

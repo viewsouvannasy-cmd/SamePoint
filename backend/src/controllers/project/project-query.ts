@@ -241,7 +241,8 @@ export const readUserToJoinProject = async (p_id: number, search: string) => {
   SELECT
     user_id,
     user_name,
-    avatar_seed
+    avatar_seed,
+    profile_url
   FROM users
   WHERE LOWER(user_name) LIKE '%' || ${search} || '%' 
     AND user_id not in (
@@ -251,7 +252,12 @@ export const readUserToJoinProject = async (p_id: number, search: string) => {
                     WHERE p_id = ${p_id}
                   )
         
-  `) as { user_id: number; user_name: string; avatar_seed: string }[];
+  `) as {
+    user_id: number;
+    user_name: string;
+    avatar_seed: string;
+    profile_url: string | null;
+  }[];
 };
 
 export const writeNewInvite = async (

@@ -24,6 +24,7 @@ const readSearchMembers = async (p_id: number, search: string) => {
     m.m_id,
     u.user_name,
     u.avatar_seed,
+    u.profile_url,
     m.position
   FROM members AS m
   INNER JOIN users AS u 
