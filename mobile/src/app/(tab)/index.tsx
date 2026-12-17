@@ -47,10 +47,12 @@ function Project() {
   const { mutate, isPending } = useGetProjectListDataMore();
 
   // new item loaded
-  const [moreItem, setMoreItem] = useState<NonNullable<typeof projectData>>([]);
+  const [moreItems, setMoreItems] = useState<NonNullable<typeof projectData>>(
+    [],
+  );
   const [hasMore, setHasMore] = useState(true); // stop loading more icon when to have data to load
 
-  const projectListData = [...(projectData ?? []), ...moreItem];
+  const projectListData = [...(projectData ?? []), ...moreItems];
 
   const { data: searchData } = useSearchProject(inputSearch);
 
@@ -83,13 +85,19 @@ function Project() {
             return;
           }
 
-          if (!moreItem) {
+          if (!moreItems) {
             return;
           }
-          setMoreItem((prev) => [...prev, ...res.data]);
+          setMoreItems((prev) => [...prev, ...res.data]);
         },
       },
     );
+  };
+
+  const onRefresh = () => {
+    setMoreItems([]);
+    setHasMore(true);
+    refetch();
   };
 
   return (
@@ -146,23 +154,20 @@ function Project() {
             data={projectListData}
             showsVerticalScrollIndicator={false}
             contentContainerClassName="gap-5 grow pt-[61px]"
-            onEndReachedThreshold={0.5}
             onEndReached={loadMore}
             ListFooterComponent={
               <View className="mb-40">
                 {isPending && <ActivityIndicator />}
               </View>
             }
-            keyExtractor={(item) => String(item.p_id)}
+            keyExtractor={(_, index) => String(index)}
             renderItem={({ item }) => <ProjectItem item={item} />}
             scrollEventThrottle={16}
             onScroll={onScroll}
             refreshControl={
               <RefreshControl
                 refreshing={isRefetching}
-                onRefresh={() => {
-                  refetch();
-                }}
+                onRefresh={onRefresh}
                 progressViewOffset={50}
                 tintColor={isDark ? "#fff" : "#000"}
                 colors={["#000"]}
