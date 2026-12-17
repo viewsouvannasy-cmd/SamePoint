@@ -48,3 +48,7 @@ export const sendInvitationSchema = projectDetailCommonSchema.extend({
     .max(100, "Position must be 100 characters or less"),
   to_user_id: numberId,
 });
+
+export const cancelInvitationSchema = projectDetailCommonSchema.extend({
+  inbox_id: numberId,
+});

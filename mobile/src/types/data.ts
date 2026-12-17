@@ -52,6 +52,7 @@ export interface SearchUser {
   user_id: number;
   user_name: string;
   avatar_seed: string;
+  profile_url: string | null;
 }
 
 export interface ProjectMembers {
@@ -61,11 +62,22 @@ export interface ProjectMembers {
   profile_url: string | null;
   position: string;
 }
+
 export interface MemberDetail {
   m_id: number;
   user_name: string;
   avatar_seed: string;
   profile_url: string | null;
   position: string;
+  create_at: Date;
+}
+
+export interface ProjectInvitation {
+  inbox_id: number;
+  to_user_name: string;
+  to_user_avatar_seed: string;
+  to_user_profile_url: string | null;
+  position: string;
+  status: "accepted" | "pending" | "declined";
   create_at: Date;
 }

@@ -4,10 +4,12 @@ import { useMutation, useQuery } from "@tanstack/react-query";
 // func
 import {
   archiveProject,
+  cancelProjectInvite,
   createProject,
   deleteProject,
   getArchiveProject,
   getPorjectDetai,
+  getProjectInvitations,
   getProjectListData,
   searchArchiveProject,
   searchProject,
@@ -92,6 +94,14 @@ const useSearchUserToJoinProject = (
   });
 };
 
+const useGetProjectInvitation = (p_id: number | undefined) => {
+  return useQuery({
+    queryFn: () => getProjectInvitations(false, { p_id }),
+    queryKey: [p_id, "invitations"],
+    enabled: p_id !== undefined,
+  });
+};
+
 const useSendInvitation = () => {
   return useMutation<
     void,
@@ -100,7 +110,24 @@ const useSendInvitation = () => {
   >({
     mutationFn: (variable) => sendInvitation(false, variable),
     onSuccess: (_, variable) => {
-      queryClient.invalidateQueries({ queryKey: [...PROJECT, variable.p_id] });
+      queryClient.invalidateQueries({
+        queryKey: [variable.p_id, "invitations"],
+      });
+    },
+  });
+};
+
+const useCancelProjectInvitation = () => {
+  return useMutation<
+    void,
+    AxiosError<CommonResponse>,
+    { p_id: number; inbox_id: number }
+  >({
+    mutationFn: (variable) => cancelProjectInvite(false, variable),
+    onSuccess: (_, variable) => {
+      queryClient.invalidateQueries({
+        queryKey: [variable.p_id, "invitations"],
+      });
     },
   });
 };
@@ -140,6 +167,8 @@ export {
   useGetPorjectDetailPartHeader,
   useUpdateProject,
   useSearchUserToJoinProject,
+  useGetProjectInvitation,
+  useCancelProjectInvitation,
   useSendInvitation,
   useGetProjectArchive,
   useSearchArchiveProject,
