@@ -5,6 +5,7 @@ import {
   useColorScheme,
   TextInput,
   RefreshControl,
+  ActivityIndicator,
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import Animated, {
@@ -23,7 +24,11 @@ import { Header } from "@/components/app/(tab)/Header";
 import { ProjectItem } from "@/components/app/(tab)/index/ProjectItem";
 
 // api
-import { useGetProjectListDate, useSearchProject } from "@/api/project/project";
+import {
+  useGetProjectListDataMore,
+  useGetProjectListDate,
+  useSearchProject,
+} from "@/api/project/project";
 
 const SEARCH_HRIGHT = 60;
 
@@ -36,6 +41,16 @@ function Project() {
 
   // project data
   const { data, refetch, isRefetching } = useGetProjectListDate();
+  const projectData = data?.data;
+
+  // load more porject when user scrolling down
+  const { mutate, isPending } = useGetProjectListDataMore();
+
+  // new item loaded
+  const [moreItem, setMoreItem] = useState<NonNullable<typeof projectData>>([]);
+  const [hasMore, setHasMore] = useState(true); // stop loading more icon when to have data to load
+
+  const projectListData = [...(projectData ?? []), ...moreItem];
 
   const { data: searchData } = useSearchProject(inputSearch);
 
@@ -55,6 +70,27 @@ function Project() {
     transform: [{ translateY: translateY.value }],
     opacity: 1 + translateY.value / SEARCH_HRIGHT,
   }));
+
+  const loadMore = () => {
+    if (isPending || !hasMore || !data || projectListData?.length < 5) return;
+
+    mutate(
+      { start: projectListData.length + 1 },
+      {
+        onSuccess: (res) => {
+          if (res.data.length === 0) {
+            setHasMore(false);
+            return;
+          }
+
+          if (!moreItem) {
+            return;
+          }
+          setMoreItem((prev) => [...prev, ...res.data]);
+        },
+      },
+    );
+  };
 
   return (
     <View
@@ -107,11 +143,17 @@ function Project() {
 
         {inputSearch.length === 0 ? (
           <Animated.FlatList
-            data={data?.data}
+            data={projectListData}
             showsVerticalScrollIndicator={false}
             contentContainerClassName="gap-5 grow pt-[61px]"
-            ListFooterComponent={<View className="mb-40"></View>}
-            keyExtractor={(_, index) => String(index)}
+            onEndReachedThreshold={0.5}
+            onEndReached={loadMore}
+            ListFooterComponent={
+              <View className="mb-40">
+                {isPending && <ActivityIndicator />}
+              </View>
+            }
+            keyExtractor={(item) => String(item.p_id)}
             renderItem={({ item }) => <ProjectItem item={item} />}
             scrollEventThrottle={16}
             onScroll={onScroll}
@@ -133,7 +175,7 @@ function Project() {
             showsVerticalScrollIndicator={false}
             contentContainerClassName="gap-5 grow pt-[61px]"
             ListFooterComponent={<View className="mb-40"></View>}
-            keyExtractor={(_, index) => String(index)}
+            keyExtractor={(item) => String(item.p_id)}
             renderItem={({ item }) => <ProjectItem item={item} />}
             scrollEventThrottle={16}
             onScroll={onScroll}

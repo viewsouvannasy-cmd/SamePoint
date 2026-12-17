@@ -37,6 +37,28 @@ const getProjectListData = async (
   }
 };
 
+const getProjectListDataMore = async (
+  isRetry = false,
+  { start }: { start: number },
+): Promise<ProjectDataList> => {
+  try {
+    const accessToken = getAccessToken();
+    const res = await axios.post<ProjectDataList>(
+      `${SERVER_HOST}/api/v1/project/more`,
+      { start },
+      {
+        headers: { Authorization: `Bearer ${accessToken}` },
+      },
+    );
+
+    return res.data;
+  } catch (error) {
+    return await handleAccessTokenError(error, isRetry, () =>
+      getProjectListDataMore(true, { start }),
+    );
+  }
+};
+
 const deleteProject = async (
   isRetry = false,
   { p_id }: { p_id: number },
@@ -307,6 +329,7 @@ const cancelProjectInvite = async (
 
 export {
   getProjectListData,
+  getProjectListDataMore,
   deleteProject,
   searchProject,
   createProject,
