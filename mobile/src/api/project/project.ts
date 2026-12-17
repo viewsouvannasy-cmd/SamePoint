@@ -11,6 +11,7 @@ import {
   getPorjectDetai,
   getProjectInvitations,
   getProjectListData,
+  getProjectListDataMore,
   searchArchiveProject,
   searchProject,
   searchUserToJoinProject,
@@ -26,12 +27,26 @@ import { PROJECT } from "@/constants/key-query";
 
 // type
 import { AxiosError } from "axios";
-import type { CommonResponse, PostResError } from "@/types/response";
+import type {
+  CommonResponse,
+  PostResError,
+  ProjectDataList,
+} from "@/types/response";
 
 const useGetProjectListDate = () => {
   return useQuery({
     queryFn: () => getProjectListData(false),
     queryKey: PROJECT,
+  });
+};
+
+const useGetProjectListDataMore = () => {
+  return useMutation<
+    ProjectDataList,
+    AxiosError<CommonResponse>,
+    { start: number }
+  >({
+    mutationFn: (variable) => getProjectListDataMore(false, variable),
   });
 };
 
@@ -162,6 +177,7 @@ const useArchiveProject = () => {
 
 export {
   useGetProjectListDate,
+  useGetProjectListDataMore,
   useCreateProject,
   useSearchProject,
   useGetPorjectDetailPartHeader,

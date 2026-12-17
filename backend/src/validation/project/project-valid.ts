@@ -16,6 +16,13 @@ export const createProjectSchema = z.object({
     .default(""),
 });
 
+export const getProjectListMoreSchema = z.object({
+  user_id: numberId,
+  start: z
+    .number({ error: "start is requried" })
+    .positive({ error: "start so be positive number" }),
+});
+
 export const archiveProjectSchema = z.object({
   user_id: numberId,
   p_id: numberId,

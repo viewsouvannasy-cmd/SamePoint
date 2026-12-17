@@ -21,6 +21,7 @@ import {
   getProjectName,
   readProjectInvitation,
   deleteProjectInvites,
+  readProjectListMore,
 } from "./project-query.js";
 import { writeNewMember } from "../../utils/query/insert.js";
 
@@ -39,6 +40,7 @@ import {
   archiveProjectSchema,
   cancelInvitationSchema,
   createProjectSchema,
+  getProjectListMoreSchema,
   projectDetailCommonSchema,
   searchProjectSchema,
   searchUserToJoinPorjectSchema,
@@ -123,6 +125,55 @@ const getProjectList = async (
     res
       .status(200)
       .json({ ok: true, msg: "Get project list", data: dataWithFormat });
+  } catch (error) {
+    next(error);
+  }
+};
+
+const getProjectListMore = async (
+  req: Request,
+  res: Response,
+  next: NextFunction,
+) => {
+  try {
+    const parse = getProjectListMoreSchema.safeParse(req.body);
+
+    if (!parse.success) {
+      return res
+        .status(400)
+        .json({ ok: false, msg: parse.error.issues[0].message, data: [] });
+    }
+
+    const { user_id, start } = parse.data;
+
+    // get project list
+    const projectData = await readProjectListMore(user_id, start);
+
+    // map project id
+    const projectIdList = projectData.map((item) => item.p_id);
+
+    const [memberSeed, totalEachState, taskData] = await Promise.all([
+      // get member seed
+      readMemberSeed(projectIdList),
+      // get total of each state
+      readTotalTaskOfEachState(projectIdList),
+      // get task data
+      readTaskData(projectIdList),
+    ]);
+
+    // format the data
+    const dataWithFormat = formatProjectData(
+      projectData,
+      memberSeed,
+      totalEachState,
+      taskData,
+    );
+
+    res.status(200).json({
+      ok: true,
+      msg: "Get project list more success",
+      data: dataWithFormat,
+    });
   } catch (error) {
     next(error);
   }
@@ -600,6 +651,7 @@ export {
   createProject,
   deleteProject,
   getProjectList,
+  getProjectListMore,
   updateProject,
   getArchiveProject,
   searchArchiveProject,

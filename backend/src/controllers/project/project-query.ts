@@ -68,6 +68,28 @@ export const readProjectList = async (user_id: number) => {
     `) as ProjectData[];
 };
 
+export const readProjectListMore = async (user_id: number, start: number) => {
+  return (await read_sql`
+    SELECT 
+      p_id,
+      project_name,
+      describe
+    FROM (
+          SELECT 
+          *,
+          RANK() OVER (order by p_id DESC) as rn
+          FROM projects 
+          WHERE p_id IN (
+                        SELECT 
+                        p_id 
+                        FROM members
+                        WHERE user_id = ${user_id}
+                        )
+          )
+      WHERE rn BETWEEN ${start} AND ${start + 5}
+    `) as ProjectData[];
+};
+
 export const readMemberSeed = async (projectIdList: number[]) => {
   return (await read_sql`
     WITH CTE_memder_of_each_project AS (
