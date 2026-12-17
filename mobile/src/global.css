@@ -18,6 +18,8 @@
   --background-warming: #fffed8;
   --background-approve: #e1eeff;
 
+  --background-agree-muted: #2e8c2135;
+
   /* error color */
   --error: #d93025;
   --error-muted: #d931254e;
@@ -35,6 +37,7 @@
   --foreground-secondary: #525252;
   --foreground-inverse: #ffffff;
   --foreground-agree: #2e8c21;
+  --foreground-warming: #9c9702;
 }
 
 @media (prefers-color-scheme: dark) {
@@ -47,6 +50,8 @@
     --background-muted: #2c2c2c;
     --background-warming: #a19e4e44;
     --background-approve: #657fa279;
+
+    --background-agree-muted: #31af2070;
 
     /* error color */
     --error: #a72d27;
@@ -65,6 +70,7 @@
     --foreground-secondary: #b5b5b5;
     --foreground-inverse: #000000;
     --foreground-agree: #31af20;
+    --foreground-warming: #cec92e;
   }
 }
 
@@ -76,6 +82,8 @@
   --color-background-muted: var(--background-muted);
   --color-background-warming: var(--background-warming);
   --color-background-approve: var(--background-approve);
+
+  --color-background-agree-muted: var(--background-agree-muted);
 
   /* error color */
   --color-error: var(--error);
@@ -94,4 +102,5 @@
   --color-foreground-secondary: var(--foreground-secondary);
   --color-foreground-inverse: var(--foreground-inverse);
   --color-foreground-agree: var(--foreground-agree);
+  --color-foreground-warming: var(--foreground-warming);
 }

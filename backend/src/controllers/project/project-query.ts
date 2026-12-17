@@ -2,6 +2,7 @@ import { read_sql, write_sql } from "../../configs/database.js";
 import type {
   ProjectData,
   ProjectDetail,
+  ProjectInvitation,
   TaskDate,
   TotalEachState,
 } from "../../types/query.js";
@@ -284,6 +285,31 @@ export const getProjectName = async (p_id: number) => {
   FROM projects
   WHERE p_id = ${p_id}
   `) as { project_name: string }[];
+};
+
+export const readProjectInvitation = async (p_id: number) => {
+  return (await read_sql`
+  SELECT 
+    i.inbox_id,
+    u.user_name AS to_user_name,
+    u.avatar_seed AS to_user_avatar_seed,
+    u.profile_url AS to_user_profile_url,
+    i.position,
+    i.status,
+    i.create_at
+  FROM inboxs AS i
+  INNER JOIN users AS u
+    ON i.user_receive_invite = u.user_id
+  WHERE i.p_id = ${p_id}
+  `) as ProjectInvitation[];
+};
+
+export const deleteProjectInvites = async (p_id: number, inbox_id: number) => {
+  return await write_sql`
+  DELETE FROM inboxs 
+  WHERE  inbox_id = ${inbox_id} 
+    AND p_id = ${p_id} 
+`;
 };
 
 export const isUserAlreadyGotInvite = async (

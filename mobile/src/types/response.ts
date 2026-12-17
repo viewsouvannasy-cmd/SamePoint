@@ -6,6 +6,7 @@ import {
   ProjectMembers,
   MemberDetail,
   ProjectArchive,
+  ProjectInvitation,
 } from "./data";
 
 export interface BaseReponse {
@@ -72,6 +73,10 @@ export interface ResProjectMembers extends BaseReponse {
 
 export interface ResMemberDetail extends BaseReponse {
   data: [MemberDetail];
+}
+
+export interface ResProjectInvitation extends BaseReponse {
+  data: ProjectInvitation[];
 }
 
 // ======= error response type ============= //

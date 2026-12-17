@@ -71,3 +71,13 @@ export interface MemberDetail {
   position: string;
   create_at: Date;
 }
+
+export interface ProjectInvitation {
+  inbox_id: number;
+  to_user_name: string;
+  to_user_avatar_seed: string;
+  to_user_profile_url: string | null;
+  position: string;
+  status: "accepted" | "pending" | "declined";
+  create_at: Date;
+}
