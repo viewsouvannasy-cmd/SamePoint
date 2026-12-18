@@ -53,9 +53,9 @@ export function MemberItem({ item }: MemberItemProps) {
 
             {item.m_id === data?.m_id && (
               <Text
-                className={`rounded-full bg-purple-200 px-2.5 py-0.5 text-sm font-semibold ${
+                className={`rounded-full px-2.5 py-0.5 text-sm font-semibold ${
                   isDark
-                    ? "bg-purple-300 text-purple-500"
+                    ? "bg-[#573381af] text-purple-300"
                     : "bg-purple-200 text-purple-500"
                 }`}
               >
