@@ -327,6 +327,24 @@ const cancelProjectInvite = async (
   }
 };
 
+const switchPinProject = async (
+  isRetry = false,
+  { p_id, current_pin_status }: { p_id: number; current_pin_status: boolean },
+): Promise<void> => {
+  try {
+    const accessToken = getAccessToken();
+    await axios.put(
+      `${SERVER_HOST}/api/v1/project/${p_id}/pin`,
+      { current_pin_status },
+      { headers: { Authorization: `Bearer ${accessToken}` } },
+    );
+  } catch (error) {
+    return await handleAccessTokenError(error, isRetry, () =>
+      switchPinProject(true, { p_id, current_pin_status }),
+    );
+  }
+};
+
 export {
   getProjectListData,
   getProjectListDataMore,
@@ -342,4 +360,5 @@ export {
   archiveProject,
   getProjectInvitations,
   cancelProjectInvite,
+  switchPinProject,
 };

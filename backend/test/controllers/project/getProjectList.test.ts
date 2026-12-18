@@ -5,7 +5,7 @@ import type { NextFunction, Request, Response } from "express";
 
 vi.mock("../../../src/controllers/project/project-query.js", () => ({
   readProjectList: vi.fn(),
-  readMemberSeed: vi.fn(),
+  readProjectMember: vi.fn(),
   readTotalTaskOfEachState: vi.fn(),
   readTaskData: vi.fn(),
   writeNewProject: vi.fn(),
@@ -19,7 +19,7 @@ vi.mock("../../../src/utils/project/format.js", () => ({
 
 import {
   readProjectList,
-  readMemberSeed,
+  readProjectMember,
   readTotalTaskOfEachState,
   readTaskData,
 } from "../../../src/controllers/project/project-query.js";
@@ -152,7 +152,7 @@ describe("getProjectList", () => {
       ];
 
       vi.mocked(readProjectList).mockResolvedValueOnce(mockProjects as never);
-      vi.mocked(readMemberSeed).mockResolvedValueOnce(mockSeeds as never);
+      vi.mocked(readProjectMember).mockResolvedValueOnce(mockSeeds as never);
       vi.mocked(readTotalTaskOfEachState).mockResolvedValueOnce(mockTotals as never);
       vi.mocked(readTaskData).mockResolvedValueOnce(mockTasks as never);
       vi.mocked(formatProjectData).mockReturnValueOnce(mockFormattedData as never);
@@ -160,10 +160,11 @@ describe("getProjectList", () => {
       await getProjectList(req, res, next);
 
       expect(readProjectList).toHaveBeenCalledWith(1);
-      expect(readMemberSeed).toHaveBeenCalledWith([101, 102]);
+      expect(readProjectMember).toHaveBeenCalledWith([101, 102]);
       expect(readTotalTaskOfEachState).toHaveBeenCalledWith([101, 102]);
       expect(readTaskData).toHaveBeenCalledWith([101, 102]);
       expect(formatProjectData).toHaveBeenCalledWith(
+        1,
         mockProjects,
         mockSeeds,
         mockTotals,
@@ -184,7 +185,7 @@ describe("getProjectList", () => {
       const next = mockNext();
 
       vi.mocked(readProjectList).mockResolvedValueOnce([]);
-      vi.mocked(readMemberSeed).mockResolvedValueOnce([]);
+      vi.mocked(readProjectMember).mockResolvedValueOnce([]);
       vi.mocked(readTotalTaskOfEachState).mockResolvedValueOnce([]);
       vi.mocked(readTaskData).mockResolvedValueOnce([]);
       vi.mocked(formatProjectData).mockReturnValueOnce([]);
@@ -192,10 +193,10 @@ describe("getProjectList", () => {
       await getProjectList(req, res, next);
 
       expect(readProjectList).toHaveBeenCalledWith(2);
-      expect(readMemberSeed).toHaveBeenCalledWith([]);
+      expect(readProjectMember).toHaveBeenCalledWith([]);
       expect(readTotalTaskOfEachState).toHaveBeenCalledWith([]);
       expect(readTaskData).toHaveBeenCalledWith([]);
-      expect(formatProjectData).toHaveBeenCalledWith([], [], [], []);
+      expect(formatProjectData).toHaveBeenCalledWith(2, [], [], [], []);
       expect(status).toHaveBeenCalledWith(200);
       expect(json).toHaveBeenCalledWith({
         ok: true,
@@ -220,7 +221,7 @@ describe("getProjectList", () => {
       await getProjectList(req, res, next);
 
       expect(next).toHaveBeenCalledWith(dbError);
-      expect(readMemberSeed).not.toHaveBeenCalled();
+      expect(readProjectMember).not.toHaveBeenCalled();
       expect(readTotalTaskOfEachState).not.toHaveBeenCalled();
       expect(readTaskData).not.toHaveBeenCalled();
       expect(formatProjectData).not.toHaveBeenCalled();
@@ -234,7 +235,7 @@ describe("getProjectList", () => {
       const seedError = new Error("Failed to read member seeds");
 
       vi.mocked(readProjectList).mockResolvedValueOnce([{ p_id: 101 }] as never);
-      vi.mocked(readMemberSeed).mockRejectedValueOnce(seedError);
+      vi.mocked(readProjectMember).mockRejectedValueOnce(seedError);
       vi.mocked(readTotalTaskOfEachState).mockResolvedValueOnce([]);
       vi.mocked(readTaskData).mockResolvedValueOnce([]);
 
@@ -252,7 +253,7 @@ describe("getProjectList", () => {
       const formatError = new Error("Formatting failure");
 
       vi.mocked(readProjectList).mockResolvedValueOnce([{ p_id: 101 }] as never);
-      vi.mocked(readMemberSeed).mockResolvedValueOnce([]);
+      vi.mocked(readProjectMember).mockResolvedValueOnce([]);
       vi.mocked(readTotalTaskOfEachState).mockResolvedValueOnce([]);
       vi.mocked(readTaskData).mockResolvedValueOnce([]);
       vi.mocked(formatProjectData).mockImplementationOnce(() => {

@@ -16,6 +16,7 @@ import {
   getProjectInvites,
   cancelInvitation,
   getProjectListMore,
+  switchPinProject,
 } from "../controllers/project/project-controller.js";
 import {
   changeMemberPosition,
@@ -45,6 +46,7 @@ route.post("/:p_id/invitation", sendInvitation);
 
 route.put("/:p_id", updateProject);
 route.put("/:p_id/archive", switchArchiveProject);
+route.put("/:p_id/pin", switchPinProject);
 
 route.delete("/:p_id", deleteProject);
 route.delete("/:p_id/invitation/:inbox_id", cancelInvitation);

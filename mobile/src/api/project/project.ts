@@ -16,6 +16,7 @@ import {
   searchProject,
   searchUserToJoinProject,
   sendInvitation,
+  switchPinProject,
   updateProject,
 } from "./project-func";
 
@@ -175,6 +176,20 @@ const useArchiveProject = () => {
   });
 };
 
+const usePinPorject = () => {
+  return useMutation<
+    void,
+    AxiosError<CommonResponse>,
+    { p_id: number; current_pin_status: boolean }
+  >({
+    mutationFn: (variable) => switchPinProject(false, variable),
+    onSuccess: (_, variable) => {
+      queryClient.invalidateQueries({ queryKey: [...PROJECT] });
+      queryClient.invalidateQueries({ queryKey: [...PROJECT, variable.p_id] });
+    },
+  });
+};
+
 export {
   useGetProjectListDate,
   useGetProjectListDataMore,
@@ -189,4 +204,5 @@ export {
   useGetProjectArchive,
   useSearchArchiveProject,
   useArchiveProject,
+  usePinPorject,
 };
