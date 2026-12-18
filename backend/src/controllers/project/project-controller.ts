@@ -1,6 +1,6 @@
 // query
 import {
-  readMemberSeed,
+  readProjectMember,
   readProjectList,
   readTaskData,
   readTotalTaskOfEachState,
@@ -19,6 +19,10 @@ import {
   readArchiveProject,
   readSearchArchiveProject,
   getProjectName,
+  readProjectInvitation,
+  deleteProjectInvites,
+  readProjectListMore,
+  updateMemberPinProjectStatus,
 } from "./project-query.js";
 import { writeNewMember } from "../../utils/query/insert.js";
 
@@ -35,11 +39,14 @@ import { pushExpoNotification } from "../../utils/push-notifications.js";
 // validation
 import {
   archiveProjectSchema,
+  cancelInvitationSchema,
   createProjectSchema,
+  getProjectListMoreSchema,
   projectDetailCommonSchema,
   searchProjectSchema,
   searchUserToJoinPorjectSchema,
   sendInvitationSchema,
+  switchPinProjectSchema,
 } from "../../validation/project/project-valid.js";
 import { getUserInfoSchema } from "../../validation/user-valid.js";
 
@@ -100,9 +107,9 @@ const getProjectList = async (
     // map project id
     const projectIdList = projectData.map((item) => item.p_id);
 
-    const [memberSeed, totalEachState, taskData] = await Promise.all([
-      // get member seed
-      readMemberSeed(projectIdList),
+    const [memberData, totalEachState, taskData] = await Promise.all([
+      // get project member
+      readProjectMember(projectIdList),
       // get total of each state
       readTotalTaskOfEachState(projectIdList),
       // get task data
@@ -111,8 +118,9 @@ const getProjectList = async (
 
     // format the data
     const dataWithFormat = formatProjectData(
+      user_id,
       projectData,
-      memberSeed,
+      memberData,
       totalEachState,
       taskData,
     );
@@ -120,6 +128,57 @@ const getProjectList = async (
     res
       .status(200)
       .json({ ok: true, msg: "Get project list", data: dataWithFormat });
+  } catch (error) {
+    next(error);
+  }
+};
+
+const getProjectListMore = async (
+  req: Request,
+  res: Response,
+  next: NextFunction,
+) => {
+  try {
+    const parse = getProjectListMoreSchema.safeParse(req.body);
+
+    if (!parse.success) {
+      return res
+        .status(400)
+        .json({ ok: false, msg: parse.error.issues[0].message, data: [] });
+    }
+
+    const { user_id, start } = parse.data;
+
+    // get project list
+    const projectData = await readProjectListMore(user_id, start);
+
+    // map project id
+    const projectIdList = projectData.map((item) => item.p_id);
+
+    const [memberData, totalEachState, taskData] = await Promise.all([
+      // get project member
+      readProjectMember(projectIdList),
+      // get total of each state
+      readTotalTaskOfEachState(projectIdList),
+      // get task data
+      readTaskData(projectIdList),
+    ]);
+
+    // format the data
+    const dataWithFormat = formatProjectData(
+      user_id,
+
+      projectData,
+      memberData,
+      totalEachState,
+      taskData,
+    );
+
+    res.status(200).json({
+      ok: true,
+      msg: "Get project list more success",
+      data: dataWithFormat,
+    });
   } catch (error) {
     next(error);
   }
@@ -292,9 +351,9 @@ const searchProject = async (
     // map project id
     const projectIdList = resultSearch.map((item) => item.p_id);
 
-    const [memberSeed, totalEachState, taskData] = await Promise.all([
-      // get member seed
-      readMemberSeed(projectIdList),
+    const [memberData, totalEachState, taskData] = await Promise.all([
+      // get project member
+      readProjectMember(projectIdList),
       // get total of each state
       readTotalTaskOfEachState(projectIdList),
       // get task data
@@ -303,8 +362,9 @@ const searchProject = async (
 
     // format the data
     const dataWithFormat = formatProjectData(
+      user_id,
       resultSearch,
-      memberSeed,
+      memberData,
       totalEachState,
       taskData,
     );
@@ -444,6 +504,44 @@ const searchUserToJoinPorject = async (
   }
 };
 
+// get project invitations list
+const getProjectInvites = async (
+  req: Request,
+  res: Response,
+  next: NextFunction,
+) => {
+  try {
+    const parse = projectDetailCommonSchema.safeParse({
+      ...req.body,
+      p_id: Number(req.params.p_id),
+    });
+
+    if (!parse.success) {
+      return res
+        .status(400)
+        .json({ ok: false, msg: parse.error.issues[0].message, data: [] });
+    }
+
+    const { user_id, p_id } = parse.data;
+
+    // check is user is member of the project
+    const isMember = await isUserMember(p_id, user_id);
+    if (!isMember) {
+      return res
+        .status(401)
+        .json({ ok: false, msg: "Invliad members", data: [] });
+    }
+
+    const results = await readProjectInvitation(p_id);
+
+    res
+      .status(200)
+      .json({ ok: true, msg: "Get project invites success", data: results });
+  } catch (error) {
+    next(error);
+  }
+};
+
 // send project invitation
 const sendInvitation = async (
   req: Request,
@@ -516,10 +614,89 @@ const sendInvitation = async (
   }
 };
 
+const cancelInvitation = async (
+  req: Request,
+  res: Response,
+  next: NextFunction,
+) => {
+  try {
+    const params = req.params;
+    const parse = cancelInvitationSchema.safeParse({
+      ...req.body,
+      p_id: Number(params.p_id),
+      inbox_id: Number(params.inbox_id),
+    });
+
+    if (!parse.success) {
+      return res
+        .status(400)
+        .json({ ok: false, msg: parse.error.issues[0].message, data: [] });
+    }
+
+    const { user_id, p_id, inbox_id } = parse.data;
+
+    // check user is valid to cancel invite
+    const [isOwner] = await isProjectOwner(user_id, p_id);
+    if (!isOwner || !isOwner.is_owner) {
+      return res.status(401).json({
+        ok: false,
+        msg: "You are not be able to edit this project",
+        data: [],
+      });
+    }
+
+    await deleteProjectInvites(p_id, inbox_id);
+
+    res.status(202).json({ ok: true, msg: "Cancel invite success", data: [] });
+  } catch (error) {
+    next(error);
+  }
+};
+
+// current the current pin state then switch it in the function
+const switchPinProject = async (
+  req: Request,
+  res: Response,
+  next: NextFunction,
+) => {
+  try {
+    const parse = switchPinProjectSchema.safeParse({
+      ...req.body,
+      p_id: Number(req.params.p_id),
+    });
+
+    if (!parse.success) {
+      return res
+        .status(400)
+        .json({ ok: false, msg: parse.error.issues[0].message, data: [] });
+    }
+
+    const { user_id, p_id, current_pin_status } = parse.data;
+
+    // check is user is member of the project
+    const isMember = await isUserMember(p_id, user_id);
+    if (!isMember) {
+      return res
+        .status(401)
+        .json({ ok: false, msg: "Invliad members", data: [] });
+    }
+
+    // update member pin status
+    await updateMemberPinProjectStatus(isMember.m_id, current_pin_status);
+
+    res
+      .status(202)
+      .json({ ok: true, msg: "Update pin status success", data: [] });
+  } catch (error) {
+    next(error);
+  }
+};
+
 export {
   createProject,
   deleteProject,
   getProjectList,
+  getProjectListMore,
   updateProject,
   getArchiveProject,
   searchArchiveProject,
@@ -527,5 +704,8 @@ export {
   searchProject,
   sendInvitation,
   getProjectDetailData,
+  getProjectInvites,
   searchUserToJoinPorject,
+  cancelInvitation,
+  switchPinProject,
 };

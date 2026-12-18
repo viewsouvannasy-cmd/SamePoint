@@ -2,11 +2,13 @@ import { describe, expect, it, vi, beforeEach, afterEach } from "vitest";
 import { formatProjectData } from "../../../src/utils/project/format.js";
 import type {
   ProjectData,
+  ProjectMembersData,
   TaskDate,
   TotalEachState,
 } from "../../../src/types/query.js";
 
 describe("formatProjectData", () => {
+  const userId = 7;
   const baseTime = new Date("2026-11-22T12:00:00.000Z");
 
   beforeEach(() => {
@@ -22,7 +24,7 @@ describe("formatProjectData", () => {
 
   describe("Empty input", () => {
     it("returns an empty array when projectData is empty", () => {
-      const result = formatProjectData([], [], [], []);
+      const result = formatProjectData(userId, [], [], [], []);
       expect(result).toEqual([]);
     });
   });
@@ -39,13 +41,14 @@ describe("formatProjectData", () => {
         },
       ];
 
-      const result = formatProjectData(projects, [], [], []);
+      const result = formatProjectData(userId, projects, [], [], []);
 
       expect(result).toEqual([
         {
           p_id: 1,
           project_name: "Alpha Project",
           describe: "Alpha description",
+          is_pin: false,
           member_seeds: [],
           new_task: { count: 0, data: [] },
           in_review: { count: 0, data: [] },
@@ -60,7 +63,7 @@ describe("formatProjectData", () => {
         { p_id: 1, project_name: "Project A Duplicate", describe: "Desc" },
       ];
 
-      const result = formatProjectData(projects, [], [], []);
+      const result = formatProjectData(userId, projects, [], [], []);
 
       expect(result).toHaveLength(1);
       expect(result[0].p_id).toBe(1);
@@ -76,13 +79,31 @@ describe("formatProjectData", () => {
         { p_id: 1, project_name: "Project 1", describe: "" },
         { p_id: 2, project_name: "Project 2", describe: "" },
       ];
-      const memberSeeds = [
-        { p_id: 1, avatar_seed: "seed-user-1", profile_url: "url-user-1" },
-        { p_id: 2, avatar_seed: "seed-user-2", profile_url: "url-user-2" },
-        { p_id: 1, avatar_seed: "seed-user-3", profile_url: "url-user-3" },
+      const memberSeeds: ProjectMembersData[] = [
+        {
+          p_id: 1,
+          user_id: 11,
+          avatar_seed: "seed-user-1",
+          profile_url: "url-user-1",
+          is_pin: false,
+        },
+        {
+          p_id: 2,
+          user_id: 12,
+          avatar_seed: "seed-user-2",
+          profile_url: "url-user-2",
+          is_pin: false,
+        },
+        {
+          p_id: 1,
+          user_id: 13,
+          avatar_seed: "seed-user-3",
+          profile_url: "url-user-3",
+          is_pin: true,
+        },
       ];
 
-      const result = formatProjectData(projects, memberSeeds, [], []);
+      const result = formatProjectData(userId, projects, memberSeeds, [], []);
 
       expect(result[0].member_seeds).toEqual([
         {
@@ -110,7 +131,7 @@ describe("formatProjectData", () => {
         { p_id: 1, current_state: "approved", count: "8" as unknown as number },
       ];
 
-      const result = formatProjectData(projects, [], totalEachState, []);
+      const result = formatProjectData(userId, projects, [], totalEachState, []);
 
       expect(result[0].new_task.count).toBe(5);
       expect(result[0].in_review.count).toBe(2);
@@ -148,7 +169,7 @@ describe("formatProjectData", () => {
         },
       ];
 
-      const result = formatProjectData(projects, [], [], tasks);
+      const result = formatProjectData(userId, projects, [], [], tasks);
 
       expect(result[0].new_task.data).toHaveLength(1);
       expect(result[0].new_task.data[0].jobs).toBe("Build UI");
@@ -175,7 +196,7 @@ describe("formatProjectData", () => {
         },
       ];
 
-      const result = formatProjectData(projects, [], [], tasks);
+      const result = formatProjectData(userId, projects, [], [], tasks);
 
       expect(result[0].approved.data).toHaveLength(1);
       expect(result[0].approved.data[0].jobs).toBe("Test login flow");
@@ -200,7 +221,7 @@ describe("formatProjectData", () => {
         },
       ];
 
-      const result = formatProjectData(projects, [], [], tasks);
+      const result = formatProjectData(userId, projects, [], [], tasks);
 
       expect(result[0].approved.data).toHaveLength(1);
       expect(result[0].approved.data[0].jobs).toBe("Boundary task");
@@ -235,7 +256,7 @@ describe("formatProjectData", () => {
         },
       ];
 
-      const result = formatProjectData(projects, [], [], tasks);
+      const result = formatProjectData(userId, projects, [], [], tasks);
 
       expect(result[0].approved.data).toHaveLength(0);
     });
@@ -250,10 +271,28 @@ describe("formatProjectData", () => {
         { p_id: 20, project_name: "Project 20", describe: "Desc 20" },
       ];
 
-      const memberSeeds = [
-        { p_id: 10, avatar_seed: "seed-10-a", profile_url: "url-user-1" },
-        { p_id: 20, avatar_seed: "seed-20-a", profile_url: "url-user-2" },
-        { p_id: 10, avatar_seed: "seed-10-b", profile_url: "url-user3" },
+      const memberSeeds: ProjectMembersData[] = [
+        {
+          p_id: 10,
+          user_id: 11,
+          avatar_seed: "seed-10-a",
+          profile_url: "url-user-1",
+          is_pin: false,
+        },
+        {
+          p_id: 20,
+          user_id: 12,
+          avatar_seed: "seed-20-a",
+          profile_url: "url-user-2",
+          is_pin: true,
+        },
+        {
+          p_id: 10,
+          user_id: 13,
+          avatar_seed: "seed-10-b",
+          profile_url: "url-user3",
+          is_pin: false,
+        },
       ];
 
       const totalEachState: TotalEachState[] = [
@@ -301,6 +340,7 @@ describe("formatProjectData", () => {
       ];
 
       const result = formatProjectData(
+        userId,
         projects,
         memberSeeds,
         totalEachState,
@@ -339,6 +379,67 @@ describe("formatProjectData", () => {
       expect(result[1].in_review.data[0].jobs).toBe("Task for P20 in review");
       expect(result[1].new_task.count).toBe(0);
       expect(result[1].approved.count).toBe(0);
+      expect(result[0].is_pin).toBe(false);
+      expect(result[1].is_pin).toBe(false);
+    });
+  });
+
+  describe("Pin status", () => {
+    it("keeps is_pin false when another member is pinned", () => {
+      const projects: ProjectData[] = [
+        { p_id: 1, project_name: "Project 1", describe: "" },
+      ];
+      const members: ProjectMembersData[] = [
+        {
+          p_id: 1,
+          user_id: 99,
+          avatar_seed: "other",
+          profile_url: null,
+          is_pin: true,
+        },
+      ];
+
+      const result = formatProjectData(userId, projects, members, [], []);
+
+      expect(result[0].is_pin).toBe(false);
+      expect(result[0].member_seeds).toEqual([
+        { avatar_seed: "other", profile_url: null },
+      ]);
+    });
+
+    it("sets is_pin from the current user's membership on each project", () => {
+      const projects: ProjectData[] = [
+        { p_id: 1, project_name: "Pinned", describe: "" },
+        { p_id: 2, project_name: "Unpinned", describe: "" },
+      ];
+      const members: ProjectMembersData[] = [
+        {
+          p_id: 1,
+          user_id: userId,
+          avatar_seed: "me",
+          profile_url: "me-url",
+          is_pin: true,
+        },
+        {
+          p_id: 1,
+          user_id: 8,
+          avatar_seed: "other",
+          profile_url: null,
+          is_pin: false,
+        },
+        {
+          p_id: 2,
+          user_id: userId,
+          avatar_seed: "me",
+          profile_url: "me-url",
+          is_pin: false,
+        },
+      ];
+
+      const result = formatProjectData(userId, projects, members, [], []);
+
+      expect(result[0].is_pin).toBe(true);
+      expect(result[1].is_pin).toBe(false);
     });
   });
 });

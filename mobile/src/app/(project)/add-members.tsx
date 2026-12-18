@@ -11,10 +11,10 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useState } from "react";
 
 // components
-import Avatar from "@/components/avatar/Avatar";
 import Icon from "@/components/icon/Icon";
 import SipnnerLoad from "@/components/load-state/SipnnerLoad";
 import LoadingDots from "@/components/load-state/LoadingDots";
+import { UserProfile } from "@/components/avatar/UserProfile";
 
 // context
 import { useCurrentMember } from "@/context/useCurrentMember";
@@ -34,6 +34,7 @@ const AddMembers = () => {
     user_id: number;
     user_name: string;
     avatar_seed: string;
+    profile_url: string | null;
   } | null>(null);
 
   const [inputSearch, setInputSearch] = useState("");
@@ -118,7 +119,11 @@ const AddMembers = () => {
           ) : (
             <View className="bg-background-muted flex-row items-center justify-between gap-2 rounded-3xl p-4">
               <View className="min-w-0 flex-1 flex-row items-center gap-3">
-                <Avatar size={44} seed={selectUser.avatar_seed} dark={isDark} />
+                <UserProfile
+                  avatar_seed={selectUser.avatar_seed}
+                  url={selectUser.profile_url}
+                  size={44}
+                />
                 <Text
                   className="text-foreground flex-1 text-2xl font-semibold"
                   ellipsizeMode="tail"
@@ -163,9 +168,9 @@ const AddMembers = () => {
                     className="bg-background-muted flex-row items-center justify-between p-4 active:opacity-70"
                   >
                     <View className="flex-row items-center gap-3">
-                      <Avatar
-                        seed={item.avatar_seed}
-                        dark={isDark}
+                      <UserProfile
+                        avatar_seed={item.avatar_seed}
+                        url={item.profile_url}
                         size={35}
                         ring={false}
                       />
@@ -233,7 +238,7 @@ const AddMembers = () => {
               count={4}
               size={6}
               spacing={4}
-              color={colorScheme === "dark" ? "#000" : "#fff"}
+              color={isDark ? "#000" : "#fff"}
               variant="fade"
             />
           )}
@@ -242,7 +247,7 @@ const AddMembers = () => {
         <View className="mb-4 h-14 flex-row items-center justify-center-safe gap-2">
           <Icon
             name="tick"
-            color={colorScheme === "dark" ? "#fff" : "#000"}
+            color={isDark ? "#fff" : "#000"}
             size={20}
             strokeWidth={2}
           />

@@ -4,15 +4,19 @@ import { useMutation, useQuery } from "@tanstack/react-query";
 // func
 import {
   archiveProject,
+  cancelProjectInvite,
   createProject,
   deleteProject,
   getArchiveProject,
   getPorjectDetai,
+  getProjectInvitations,
   getProjectListData,
+  getProjectListDataMore,
   searchArchiveProject,
   searchProject,
   searchUserToJoinProject,
   sendInvitation,
+  switchPinProject,
   updateProject,
 } from "./project-func";
 
@@ -24,12 +28,26 @@ import { PROJECT } from "@/constants/key-query";
 
 // type
 import { AxiosError } from "axios";
-import type { CommonResponse, PostResError } from "@/types/response";
+import type {
+  CommonResponse,
+  PostResError,
+  ProjectDataList,
+} from "@/types/response";
 
 const useGetProjectListDate = () => {
   return useQuery({
     queryFn: () => getProjectListData(false),
     queryKey: PROJECT,
+  });
+};
+
+const useGetProjectListDataMore = () => {
+  return useMutation<
+    ProjectDataList,
+    AxiosError<CommonResponse>,
+    { start: number }
+  >({
+    mutationFn: (variable) => getProjectListDataMore(false, variable),
   });
 };
 
@@ -92,6 +110,14 @@ const useSearchUserToJoinProject = (
   });
 };
 
+const useGetProjectInvitation = (p_id: number | undefined) => {
+  return useQuery({
+    queryFn: () => getProjectInvitations(false, { p_id }),
+    queryKey: [p_id, "invitations"],
+    enabled: p_id !== undefined,
+  });
+};
+
 const useSendInvitation = () => {
   return useMutation<
     void,
@@ -100,7 +126,24 @@ const useSendInvitation = () => {
   >({
     mutationFn: (variable) => sendInvitation(false, variable),
     onSuccess: (_, variable) => {
-      queryClient.invalidateQueries({ queryKey: [...PROJECT, variable.p_id] });
+      queryClient.invalidateQueries({
+        queryKey: [variable.p_id, "invitations"],
+      });
+    },
+  });
+};
+
+const useCancelProjectInvitation = () => {
+  return useMutation<
+    void,
+    AxiosError<CommonResponse>,
+    { p_id: number; inbox_id: number }
+  >({
+    mutationFn: (variable) => cancelProjectInvite(false, variable),
+    onSuccess: (_, variable) => {
+      queryClient.invalidateQueries({
+        queryKey: [variable.p_id, "invitations"],
+      });
     },
   });
 };
@@ -133,15 +176,33 @@ const useArchiveProject = () => {
   });
 };
 
+const usePinPorject = () => {
+  return useMutation<
+    void,
+    AxiosError<CommonResponse>,
+    { p_id: number; current_pin_status: boolean }
+  >({
+    mutationFn: (variable) => switchPinProject(false, variable),
+    onSuccess: (_, variable) => {
+      queryClient.invalidateQueries({ queryKey: [...PROJECT] });
+      queryClient.invalidateQueries({ queryKey: [...PROJECT, variable.p_id] });
+    },
+  });
+};
+
 export {
   useGetProjectListDate,
+  useGetProjectListDataMore,
   useCreateProject,
   useSearchProject,
   useGetPorjectDetailPartHeader,
   useUpdateProject,
   useSearchUserToJoinProject,
+  useGetProjectInvitation,
+  useCancelProjectInvitation,
   useSendInvitation,
   useGetProjectArchive,
   useSearchArchiveProject,
   useArchiveProject,
+  usePinPorject,
 };

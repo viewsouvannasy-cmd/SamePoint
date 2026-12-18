@@ -1,6 +1,7 @@
 import type {
   ProjectData,
   ProjectDetail,
+  ProjectMembersData,
   TaskDate,
   TotalEachState,
 } from "../../types/query.js";
@@ -9,16 +10,12 @@ import type {
 // maximum szie of memberSeend is depend on how many member in that project
 // maximum szie of totalEachState is 15
 // maximum szie of taskDate is 30
-
 // so with we will not lost a lof of performance to
 // format data structure
 export function formatProjectData(
+  user_id: number,
   projectData: ProjectData[],
-  memberSeed: {
-    p_id: number;
-    avatar_seed: string;
-    profile_url: string | null;
-  }[],
+  memberData: ProjectMembersData[],
   totalEachState: TotalEachState[],
   taskDate: TaskDate[],
 ) {
@@ -26,6 +23,7 @@ export function formatProjectData(
     p_id: number;
     project_name: string;
     describe: string;
+    is_pin: boolean;
     member_seeds: { avatar_seed: string; profile_url: string | null }[];
     new_task: {
       count: number;
@@ -56,6 +54,7 @@ export function formatProjectData(
         p_id: item.p_id,
         project_name: item.project_name,
         describe: item.describe,
+        is_pin: false,
         member_seeds: [],
         new_task: {
           count: 0,
@@ -74,12 +73,15 @@ export function formatProjectData(
   }
 
   // loop memberSeed to push member seed to it own project
-  for (const item of memberSeed) {
+  for (const item of memberData) {
     const index = exsitItem[item.p_id].index;
     result[index].member_seeds.push({
       avatar_seed: item.avatar_seed,
       profile_url: item.profile_url,
     });
+    if (item.user_id === user_id) {
+      result[index].is_pin = item.is_pin;
+    }
   }
 
   // loop totalEachState push total to it own state of it own project
@@ -116,6 +118,7 @@ export function formatProjectDetail(user_id: number, data: ProjectDetail[]) {
     describe: string;
     is_owner: boolean;
     is_archive_project: boolean;
+    is_pin: boolean;
     member_seeds: { avatar_seed: string; profile_url: string | null }[];
   }> = {};
 
@@ -128,6 +131,7 @@ export function formatProjectDetail(user_id: number, data: ProjectDetail[]) {
       results.is_owner = item.is_owner;
       results.m_id = item.m_id;
       results.is_archive_project = item.is_archive_project;
+      results.is_pin = item.is_pin;
     }
     if (results.member_seeds === undefined) {
       results.member_seeds = [];

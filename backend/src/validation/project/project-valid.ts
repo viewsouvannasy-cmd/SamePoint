@@ -16,6 +16,13 @@ export const createProjectSchema = z.object({
     .default(""),
 });
 
+export const getProjectListMoreSchema = z.object({
+  user_id: numberId,
+  start: z
+    .number({ error: "start is requried" })
+    .positive({ error: "start so be positive number" }),
+});
+
 export const archiveProjectSchema = z.object({
   user_id: numberId,
   p_id: numberId,
@@ -47,4 +54,12 @@ export const sendInvitationSchema = projectDetailCommonSchema.extend({
     .min(1, "Position is required")
     .max(100, "Position must be 100 characters or less"),
   to_user_id: numberId,
+});
+
+export const cancelInvitationSchema = projectDetailCommonSchema.extend({
+  inbox_id: numberId,
+});
+
+export const switchPinProjectSchema = projectDetailCommonSchema.extend({
+  current_pin_status: z.boolean({ error: "Please provide current pin status" }),
 });
