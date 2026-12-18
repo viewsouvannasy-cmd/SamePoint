@@ -3,6 +3,7 @@ import type {
   ProjectData,
   ProjectDetail,
   ProjectInvitation,
+  ProjectMembersData,
   TaskDate,
   TotalEachState,
 } from "../../types/query.js";
@@ -51,20 +52,18 @@ export const removeAllProjectInboxs = async (p_id: number) => {
 
 export const readProjectList = async (user_id: number) => {
   return (await read_sql`
-    SELECT 
-      p_id,
-      project_name,
-      describe
-    FROM projects
-    WHERE p_id IN (
-                SELECT 
-                  p_id
-                FROM members 
-                WHERE user_id = ${user_id} 
-                  AND is_archive_project = ${false}
-                )
-    ORDER BY create_at DESC
-    LIMIT 5
+  SELECT
+    p.p_id,
+    p.project_name,
+    p.describe,
+    m.is_pin
+  FROM projects AS p
+  INNER JOIN members AS m
+    ON p.p_id = m.p_id
+  WHERE m.user_id = ${user_id}
+    AND m.is_archive_project = ${false}
+  ORDER BY m.is_pin DESC, p.create_at DESC
+  LIMIT 5;
     `) as ProjectData[];
 };
 
@@ -75,26 +74,29 @@ export const readProjectListMore = async (user_id: number, start: number) => {
       project_name,
       describe
     FROM (
-          SELECT 
-          *,
-          RANK() OVER (order by p_id DESC) as rn
-          FROM projects 
-          WHERE p_id IN (
-                        SELECT 
-                        p_id 
-                        FROM members
-                        WHERE user_id = ${user_id}
-                        )
+          SELECT
+            p.p_id,
+            p.project_name,
+            p.describe,
+            m.is_pin,
+            RANK() OVER (ORDER BY m.is_pin DESC, p.create_at DESC) as rn
+          FROM projects AS p
+          INNER JOIN members AS m
+            ON p.p_id = m.p_id
+          WHERE m.user_id = ${user_id}
+            AND m.is_archive_project = ${false}
+          ORDER BY m.is_pin DESC, p.create_at DESC
           )
-      WHERE rn BETWEEN ${start} AND ${start + 5}
+      WHERE rn BETWEEN ${start} AND ${start + 4}
     `) as ProjectData[];
 };
 
-export const readMemberSeed = async (projectIdList: number[]) => {
+export const readProjectMember = async (projectIdList: number[]) => {
   return (await read_sql`
     WITH CTE_memder_of_each_project AS (
         SELECT 
             p_id,
+            is_pin,
             user_id
         FROM members 
         WHERE p_id = ANY(${projectIdList}::int[])
@@ -102,12 +104,14 @@ export const readMemberSeed = async (projectIdList: number[]) => {
 
     SELECT 
         cte_m.p_id,
+        u.user_id,
         u.avatar_seed,
-        u.profile_url
+        u.profile_url,
+        cte_m.is_pin
     FROM CTE_memder_of_each_project AS cte_m 
     INNER JOIN users AS u
         ON cte_m.user_id = u.user_id
-    `) as { p_id: number; avatar_seed: string; profile_url: string }[];
+    `) as ProjectMembersData[];
 };
 
 export const readTotalTaskOfEachState = async (projectIdList: number[]) => {
@@ -249,6 +253,7 @@ export const readProjectDetail = async (p_id: number) => {
     u.profile_url,
     m.is_owner,
     m.is_archive_project,
+    m.is_pin,
     u.avatar_seed
   FROM projects AS p
   INNER JOIN members AS m
@@ -343,5 +348,16 @@ export const isUserAlreadyGotInvite = async (
     inbox_id
   FROM inboxs 
   WHERE p_id = ${p_id} and user_receive_invite = ${to_user_id}
+  `;
+};
+
+export const updateMemberPinProjectStatus = async (
+  m_id: number,
+  current_pin_status: boolean,
+) => {
+  await write_sql`
+  UPDATE members 
+  SET is_pin = ${!current_pin_status}
+  WHERE m_id = ${m_id}
   `;
 };

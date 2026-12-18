@@ -1,6 +1,6 @@
 // query
 import {
-  readMemberSeed,
+  readProjectMember,
   readProjectList,
   readTaskData,
   readTotalTaskOfEachState,
@@ -22,6 +22,7 @@ import {
   readProjectInvitation,
   deleteProjectInvites,
   readProjectListMore,
+  updateMemberPinProjectStatus,
 } from "./project-query.js";
 import { writeNewMember } from "../../utils/query/insert.js";
 
@@ -45,6 +46,7 @@ import {
   searchProjectSchema,
   searchUserToJoinPorjectSchema,
   sendInvitationSchema,
+  switchPinProjectSchema,
 } from "../../validation/project/project-valid.js";
 import { getUserInfoSchema } from "../../validation/user-valid.js";
 
@@ -105,9 +107,9 @@ const getProjectList = async (
     // map project id
     const projectIdList = projectData.map((item) => item.p_id);
 
-    const [memberSeed, totalEachState, taskData] = await Promise.all([
-      // get member seed
-      readMemberSeed(projectIdList),
+    const [memberData, totalEachState, taskData] = await Promise.all([
+      // get project member
+      readProjectMember(projectIdList),
       // get total of each state
       readTotalTaskOfEachState(projectIdList),
       // get task data
@@ -116,8 +118,9 @@ const getProjectList = async (
 
     // format the data
     const dataWithFormat = formatProjectData(
+      user_id,
       projectData,
-      memberSeed,
+      memberData,
       totalEachState,
       taskData,
     );
@@ -152,9 +155,9 @@ const getProjectListMore = async (
     // map project id
     const projectIdList = projectData.map((item) => item.p_id);
 
-    const [memberSeed, totalEachState, taskData] = await Promise.all([
-      // get member seed
-      readMemberSeed(projectIdList),
+    const [memberData, totalEachState, taskData] = await Promise.all([
+      // get project member
+      readProjectMember(projectIdList),
       // get total of each state
       readTotalTaskOfEachState(projectIdList),
       // get task data
@@ -163,8 +166,10 @@ const getProjectListMore = async (
 
     // format the data
     const dataWithFormat = formatProjectData(
+      user_id,
+
       projectData,
-      memberSeed,
+      memberData,
       totalEachState,
       taskData,
     );
@@ -346,9 +351,9 @@ const searchProject = async (
     // map project id
     const projectIdList = resultSearch.map((item) => item.p_id);
 
-    const [memberSeed, totalEachState, taskData] = await Promise.all([
-      // get member seed
-      readMemberSeed(projectIdList),
+    const [memberData, totalEachState, taskData] = await Promise.all([
+      // get project member
+      readProjectMember(projectIdList),
       // get total of each state
       readTotalTaskOfEachState(projectIdList),
       // get task data
@@ -357,8 +362,9 @@ const searchProject = async (
 
     // format the data
     const dataWithFormat = formatProjectData(
+      user_id,
       resultSearch,
-      memberSeed,
+      memberData,
       totalEachState,
       taskData,
     );
@@ -647,6 +653,45 @@ const cancelInvitation = async (
   }
 };
 
+// current the current pin state then switch it in the function
+const switchPinProject = async (
+  req: Request,
+  res: Response,
+  next: NextFunction,
+) => {
+  try {
+    const parse = switchPinProjectSchema.safeParse({
+      ...req.body,
+      p_id: Number(req.params.p_id),
+    });
+
+    if (!parse.success) {
+      return res
+        .status(400)
+        .json({ ok: false, msg: parse.error.issues[0].message, data: [] });
+    }
+
+    const { user_id, p_id, current_pin_status } = parse.data;
+
+    // check is user is member of the project
+    const isMember = await isUserMember(p_id, user_id);
+    if (!isMember) {
+      return res
+        .status(401)
+        .json({ ok: false, msg: "Invliad members", data: [] });
+    }
+
+    // update member pin status
+    await updateMemberPinProjectStatus(isMember.m_id, current_pin_status);
+
+    res
+      .status(202)
+      .json({ ok: true, msg: "Update pin status success", data: [] });
+  } catch (error) {
+    next(error);
+  }
+};
+
 export {
   createProject,
   deleteProject,
@@ -662,4 +707,5 @@ export {
   getProjectInvites,
   searchUserToJoinPorject,
   cancelInvitation,
+  switchPinProject,
 };

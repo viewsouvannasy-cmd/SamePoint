@@ -2,6 +2,7 @@ export interface ProjectItemData {
   p_id: number;
   project_name: string;
   describe: string;
+  is_pin: boolean;
   member_seeds: { avatar_seed: string; profile_url: string | null }[];
   new_task: TaskData;
   in_review: TaskData;
@@ -39,6 +40,7 @@ export interface ProjectDetail {
   project_name: string;
   is_owner: boolean;
   is_archive_project: boolean;
+  is_pin: boolean;
   member_seeds: { avatar_seed: string; profile_url: string | null }[];
 }
 

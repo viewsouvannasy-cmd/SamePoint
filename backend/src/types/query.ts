@@ -12,6 +12,14 @@ export interface ProjectData {
   describe: string;
 }
 
+export interface ProjectMembersData {
+  p_id: number;
+  user_id: number;
+  avatar_seed: string;
+  profile_url: string;
+  is_pin: boolean;
+}
+
 export interface TaskDate {
   p_id: number;
   user_name: string;
@@ -48,6 +56,7 @@ export interface ProjectDetail {
   profile_url: string | null;
   is_owner: boolean;
   is_archive_project: boolean;
+  is_pin: boolean;
   avatar_seed: string;
 }
 

@@ -59,3 +59,7 @@ export const sendInvitationSchema = projectDetailCommonSchema.extend({
 export const cancelInvitationSchema = projectDetailCommonSchema.extend({
   inbox_id: numberId,
 });
+
+export const switchPinProjectSchema = projectDetailCommonSchema.extend({
+  current_pin_status: z.boolean({ error: "Please provide current pin status" }),
+});
