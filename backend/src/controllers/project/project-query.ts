@@ -62,7 +62,7 @@ export const readProjectList = async (user_id: number) => {
     ON p.p_id = m.p_id
   WHERE m.user_id = ${user_id}
     AND m.is_archive_project = ${false}
-  ORDER BY m.is_pin DESC, p.create_at DESC
+  ORDER BY m.is_pin DESC, p.update_at DESC
   LIMIT 5;
     `) as ProjectData[];
 };
@@ -79,13 +79,13 @@ export const readProjectListMore = async (user_id: number, start: number) => {
             p.project_name,
             p.describe,
             m.is_pin,
-            RANK() OVER (ORDER BY m.is_pin DESC, p.create_at DESC) as rn
+            RANK() OVER (ORDER BY m.is_pin DESC, p.update_at DESC) as rn
           FROM projects AS p
           INNER JOIN members AS m
             ON p.p_id = m.p_id
           WHERE m.user_id = ${user_id}
             AND m.is_archive_project = ${false}
-          ORDER BY m.is_pin DESC, p.create_at DESC
+          ORDER BY m.is_pin DESC, p.update_at DESC
           )
       WHERE rn BETWEEN ${start} AND ${start + 4}
     `) as ProjectData[];
