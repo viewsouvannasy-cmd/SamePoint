@@ -22,7 +22,7 @@ import connectWebSocket from "@/api/ws/ws";
 
 import "../global.css";
 
-export const socket = connectWebSocket();
+export let socket: WebSocket | null;
 
 export default function RootLayout() {
   const colorScheme = useColorScheme();
@@ -63,6 +63,16 @@ export default function RootLayout() {
     );
 
     return () => sub.remove();
+  }, []);
+
+  useEffect(() => {
+    const connect = async () => {
+      socket = await connectWebSocket();
+    };
+
+    connect();
+
+    return () => socket?.close();
   }, []);
 
   return (

@@ -9,6 +9,8 @@ import { useCurrentMember } from "@/context/useCurrentMember";
 // api
 import { useGetPorjectDetailPartHeader } from "@/api/project/project";
 
+import { socket } from "@/app/_layout";
+
 export default function Layout() {
   const colorScheme = useColorScheme();
 
@@ -23,7 +25,7 @@ export default function Layout() {
 
   useEffect(() => {
     if (!data) return;
-    // this data is be globel state use with ProjectHeader component
+    // this data is be globel state
     setCurrentProjectData(data.data[0]);
   }, [p_id, data, setCurrentProjectData]);
 
@@ -31,6 +33,37 @@ export default function Layout() {
   useEffect(() => {
     return () => setCurrentProjectData(null);
   }, [setCurrentProjectData]);
+
+  // join websocket room
+  useEffect(() => {
+    if (!data?.data || !socket) return;
+
+    const send = (payload: {
+      type: "join-room" | "leave-room";
+      roomId: string;
+    }) => {
+      if (socket?.readyState === WebSocket.OPEN) {
+        socket.send(JSON.stringify(payload));
+      }
+    };
+
+    const joinRoom = () =>
+      send({ type: "join-room", roomId: `p_id:${data.data[0].p_id}` });
+
+    // send join room message to socket when it ready
+    // if not wait until it connect and send join room again
+    if (socket.readyState === WebSocket.OPEN) {
+      joinRoom();
+    } else {
+      socket.addEventListener("open", joinRoom);
+    }
+
+    return () => {
+      send({ type: "leave-room", roomId: `p_id:${data.data[0].p_id}` });
+      socket?.removeEventListener("open", joinRoom);
+    };
+  }, [data]);
+
   return (
     <NativeTabs tintColor={tintColor}>
       <NativeTabs.Trigger name="index">

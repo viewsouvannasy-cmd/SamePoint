@@ -136,15 +136,12 @@ export function attactWebSocketServer(server: Server) {
         socket.send(JSON.stringify({ ok: false, msg: "Invalid type" }));
         return;
       }
-
       if (typeof roomId !== "string") {
         return;
       }
 
       if (type === "join-room") {
         joinRoom(socket, roomId);
-        console.log(rooms.size);
-
         return;
       }
 
