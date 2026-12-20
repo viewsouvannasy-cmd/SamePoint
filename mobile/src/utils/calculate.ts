@@ -1,3 +1,10 @@
+import dayjs, { type ConfigType } from "dayjs";
+import isToday from "dayjs/plugin/isToday";
+import isYesterday from "dayjs/plugin/isYesterday";
+
+dayjs.extend(isToday);
+dayjs.extend(isYesterday);
+
 export function getTimeAgo(time: Date): string {
   const date = new Date(time);
   const seconds = Math.floor((Date.now() - date.getTime()) / 1000);
@@ -61,4 +68,20 @@ export function formatInviteTime(
     ...(d.getFullYear() !== now.getFullYear() && { year: "numeric" }),
   };
   return d.toLocaleDateString([], options);
+}
+
+export function isSameDay(a: ConfigType, b: ConfigType) {
+  return dayjs(a).isSame(b, "day");
+}
+
+export function formatDayLabel(date: ConfigType) {
+  const d = dayjs(date);
+
+  if (d.isToday()) return "Today";
+  if (d.isYesterday()) return "Yesterday";
+
+  // show the year only when it's not the current year
+  return d.format(
+    d.isSame(dayjs(), "year") ? "ddd, MMM D" : "ddd, MMM D, YYYY",
+  );
 }
