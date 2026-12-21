@@ -76,12 +76,13 @@ export function isSameDay(a: ConfigType, b: ConfigType) {
 
 export function formatDayLabel(date: ConfigType) {
   const d = dayjs(date);
+  const time = d.format("h:mm A");
 
-  if (d.isToday()) return "Today";
-  if (d.isYesterday()) return "Yesterday";
+  if (d.isToday()) return `Today AT ${time}`;
+  if (d.isYesterday()) return `Yesterday AT ${time}`;
 
   // show the year only when it's not the current year
-  return d.format(
-    d.isSame(dayjs(), "year") ? "ddd, MMM D" : "ddd, MMM D, YYYY",
-  );
+  const day = d.format(d.isSame(dayjs(), "year") ? "MMM D" : "MMM D, YYYY");
+
+  return `${day} AT ${time}`;
 }
