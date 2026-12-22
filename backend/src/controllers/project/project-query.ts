@@ -2,7 +2,7 @@ import { read_sql, write_sql } from "../../configs/database.js";
 import type {
   ProjectChats,
   ProjectData,
-  ProjectDetail,
+  ProjectDetailAndCurrentMember,
   ProjectInvitation,
   ProjectMembersData,
   TaskDate,
@@ -258,18 +258,20 @@ export const readProjectDetail = async (p_id: number) => {
     p.project_name,
     p.describe,
     u.user_id,
+    u.user_name,
     u.profile_url,
+    u.avatar_seed,
+    m.position,
     m.is_owner,
     m.is_archive_project,
-    m.is_pin,
-    u.avatar_seed
+    m.is_pin
   FROM projects AS p
   INNER JOIN members AS m
     ON p.p_id = m.p_id 
   INNER JOIN users AS u 
     ON m.user_id = u.user_id
   WHERE p.p_id = ${p_id}
-  `) as ProjectDetail[];
+  `) as ProjectDetailAndCurrentMember[];
 };
 
 export const readUserToJoinProject = async (p_id: number, search: string) => {

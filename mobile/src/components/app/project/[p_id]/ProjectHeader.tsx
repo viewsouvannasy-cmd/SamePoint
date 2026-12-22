@@ -18,15 +18,15 @@ export function ProjectHeader() {
           ellipsizeMode="tail"
           numberOfLines={1}
         >
-          {data?.project_name}
+          {data?.project.project_name}
         </Text>
         <Text className="text-foreground-secondary">
-          members: {data?.member_seeds?.length}
+          members: {data?.project.member_seeds?.length}
         </Text>
       </View>
 
       <View className="flex-row items-center">
-        {data?.member_seeds?.slice(0, 3).map((item, index) => {
+        {data?.project.member_seeds?.slice(0, 3).map((item, index) => {
           return (
             <View key={index} className="bg-background -ml-5 rounded-full p-1">
               <UserProfile

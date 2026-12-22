@@ -8,7 +8,8 @@ import {
   createProject,
   deleteProject,
   getArchiveProject,
-  getPorjectDetai,
+  getProjectDetailAndCurrentMemberInfo,
+  getProjectChats,
   getProjectInvitations,
   getProjectListData,
   getProjectListDataMore,
@@ -80,9 +81,9 @@ const useCreateProject = () => {
   });
 };
 
-const useGetPorjectDetailPartHeader = (p_id: number) => {
+const useGetProjectDetailAndCurrentMemberInfo = (p_id: number) => {
   return useQuery({
-    queryFn: () => getPorjectDetai(false, { p_id }),
+    queryFn: () => getProjectDetailAndCurrentMemberInfo(false, { p_id }),
     queryKey: [...PROJECT, p_id],
   });
 };
@@ -190,12 +191,20 @@ const usePinPorject = () => {
   });
 };
 
+const useGetProjectChats = (p_id: number | undefined) => {
+  return useQuery({
+    queryFn: () => getProjectChats(false, { p_id }),
+    queryKey: [...PROJECT, p_id, "chats"],
+    enabled: p_id !== undefined,
+  });
+};
+
 export {
   useGetProjectListDate,
   useGetProjectListDataMore,
   useCreateProject,
   useSearchProject,
-  useGetPorjectDetailPartHeader,
+  useGetProjectDetailAndCurrentMemberInfo,
   useUpdateProject,
   useSearchUserToJoinProject,
   useGetProjectInvitation,
@@ -205,4 +214,5 @@ export {
   useSearchArchiveProject,
   useArchiveProject,
   usePinPorject,
+  useGetProjectChats,
 };

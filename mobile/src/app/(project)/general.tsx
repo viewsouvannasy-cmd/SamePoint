@@ -18,9 +18,11 @@ const General = () => {
   const router = useRouter();
 
   const [inputProjectName, setInputProjectName] = useState(
-    data?.project_name ?? "",
+    data?.project.project_name ?? "",
   );
-  const [inputDescribe, setInputDescribe] = useState(data?.describe ?? "");
+  const [inputDescribe, setInputDescribe] = useState(
+    data?.project.describe ?? "",
+  );
 
   const [errorResponse, setErrorResponse] = useState<{
     point: string;
@@ -33,7 +35,7 @@ const General = () => {
     if (!data || !inputProjectName) return;
     mutate(
       {
-        p_id: data.p_id,
+        p_id: data.project.p_id,
         project_name: inputProjectName,
         describe: inputDescribe,
       },
@@ -62,7 +64,7 @@ const General = () => {
       inputDescribe={inputDescribe}
       setInputDescribe={setInputDescribe}
       type="general"
-      is_owner={data?.is_owner ?? false}
+      is_owner={data?.member.is_owner ?? false}
     />
   );
 };

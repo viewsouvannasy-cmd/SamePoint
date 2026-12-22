@@ -21,7 +21,7 @@ const Invites = () => {
   const isDark = useColorScheme() === "dark";
 
   const { data: currentMember } = useCurrentMember();
-  const { data } = useGetProjectInvitation(currentMember?.p_id);
+  const { data } = useGetProjectInvitation(currentMember?.project.p_id);
 
   const { mutate, isPending } = useCancelProjectInvitation();
 
@@ -29,7 +29,7 @@ const Invites = () => {
     if (!currentMember) return;
 
     mutate({
-      p_id: currentMember.p_id,
+      p_id: currentMember.project.p_id,
       inbox_id: inbox_id,
     });
   };

@@ -33,7 +33,10 @@ const Member = () => {
 
   const { data: currentMember } = useCurrentMember();
 
-  const { data } = useGetMemberDetail(currentMember?.p_id, Number(m_id));
+  const { data } = useGetMemberDetail(
+    currentMember?.project.p_id,
+    Number(m_id),
+  );
   const memberData = data?.data[0];
 
   const [draftRole, setDraftRole] = useState<string | null>(null);
@@ -55,7 +58,7 @@ const Member = () => {
 
     setIsFocusRole(false);
     mutate({
-      p_id: currentMember.p_id,
+      p_id: currentMember.project.p_id,
       m_id: Number(m_id),
       new_position: inputRole,
     });
@@ -68,7 +71,7 @@ const Member = () => {
 
     deleteMember(
       {
-        p_id: currentMember.p_id,
+        p_id: currentMember.project.p_id,
         m_id: Number(m_id),
       },
       {
@@ -121,7 +124,7 @@ const Member = () => {
             <TextInput
               className={`bg-background-secondary-muted rounded-xl border ${isFocusRole ? "border-blue-500" : "border-transparent"}`}
               placeholderTextColor="rgb(120,120,120)"
-              readOnly={!currentMember?.is_owner}
+              readOnly={!currentMember?.member.is_owner}
               onFocus={() => setIsFocusRole(true)}
               onBlur={() => setIsFocusRole(false)}
               maxLength={100}
@@ -135,7 +138,7 @@ const Member = () => {
               onChangeText={setDraftRole}
               value={inputRole}
             />
-            {currentMember?.is_owner && (
+            {currentMember?.member.is_owner && (
               <View className="absolute right-4 flex-row items-center">
                 {isPending ? (
                   <SipnnerLoad color={isDark ? "#ffffff" : "#000000"} />
@@ -162,25 +165,26 @@ const Member = () => {
         </View>
       </View>
 
-      {currentMember?.is_owner && memberData?.m_id !== currentMember?.m_id && (
-        <Pressable
-          onPress={handleDeleteMember}
-          disabled={isPendingDeleteMember}
-          className="bg-error-muted mb-4 h-14 flex-row items-center justify-center-safe gap-2 rounded-full px-5"
-        >
-          {!isPendingDeleteMember ? (
-            <Text className="text-error font-semibold">Remove member</Text>
-          ) : (
-            <LoadingDots
-              count={4}
-              size={6}
-              spacing={4}
-              color={colorScheme === "dark" ? "#a72d27" : "#d93025"}
-              variant="fade"
-            />
-          )}
-        </Pressable>
-      )}
+      {currentMember?.member.is_owner &&
+        memberData?.m_id !== currentMember?.member.m_id && (
+          <Pressable
+            onPress={handleDeleteMember}
+            disabled={isPendingDeleteMember}
+            className="bg-error-muted mb-4 h-14 flex-row items-center justify-center-safe gap-2 rounded-full px-5"
+          >
+            {!isPendingDeleteMember ? (
+              <Text className="text-error font-semibold">Remove member</Text>
+            ) : (
+              <LoadingDots
+                count={4}
+                size={6}
+                spacing={4}
+                color={colorScheme === "dark" ? "#a72d27" : "#d93025"}
+                variant="fade"
+              />
+            )}
+          </Pressable>
+        )}
     </View>
   );
 };

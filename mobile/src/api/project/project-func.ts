@@ -12,7 +12,8 @@ import { SERVER_HOST } from "@/config/env";
 import type {
   ProjectDataList,
   ResProjectArchive,
-  ResProjectDetail,
+  ResProjectChats,
+  ResProjectDetailAndCurrentMemberInfo,
   ResProjectInvitation,
   ResSearchUser,
 } from "@/types/response";
@@ -151,10 +152,10 @@ const updateProject = async (
   }
 };
 
-const getPorjectDetai = async (
+const getProjectDetailAndCurrentMemberInfo = async (
   isRetry = false,
   { p_id }: { p_id: number },
-): Promise<ResProjectDetail> => {
+): Promise<ResProjectDetailAndCurrentMemberInfo> => {
   try {
     const accessToken = getAccessToken();
     const res = await axios.get(
@@ -165,7 +166,7 @@ const getPorjectDetai = async (
     return res.data;
   } catch (error) {
     return await handleAccessTokenError(error, isRetry, () =>
-      getPorjectDetai(true, { p_id }),
+      getProjectDetailAndCurrentMemberInfo(true, { p_id }),
     );
   }
 };
@@ -345,6 +346,24 @@ const switchPinProject = async (
   }
 };
 
+const getProjectChats = async (
+  isRetry = false,
+  { p_id }: { p_id: number | undefined },
+): Promise<ResProjectChats> => {
+  try {
+    const accessToken = getAccessToken();
+    const res = await axios.get(`${SERVER_HOST}/api/v1/project/${p_id}/chats`, {
+      headers: { Authorization: `Bearer ${accessToken}` },
+    });
+
+    return res.data;
+  } catch (error) {
+    return await handleAccessTokenError(error, isRetry, () =>
+      getProjectChats(true, { p_id }),
+    );
+  }
+};
+
 export {
   getProjectListData,
   getProjectListDataMore,
@@ -352,7 +371,7 @@ export {
   searchProject,
   createProject,
   updateProject,
-  getPorjectDetai,
+  getProjectDetailAndCurrentMemberInfo,
   searchUserToJoinProject,
   sendInvitation,
   getArchiveProject,
@@ -361,4 +380,5 @@ export {
   getProjectInvitations,
   cancelProjectInvite,
   switchPinProject,
+  getProjectChats,
 };

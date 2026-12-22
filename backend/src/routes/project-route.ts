@@ -8,7 +8,7 @@ import {
   switchArchiveProject,
   updateProject,
   sendInvitation,
-  getProjectDetailData,
+  getCurrentMemberAndProjectDetail,
   searchUserToJoinPorject,
   deleteProject,
   getArchiveProject,
@@ -39,7 +39,7 @@ route.post("/search", searchProject);
 route.post("/archive/search", searchArchiveProject);
 
 // project project detail
-route.get("/:p_id/detail", getProjectDetailData);
+route.get("/:p_id/detail", getCurrentMemberAndProjectDetail);
 route.get("/:p_id/chats", getProjectChats);
 route.get("/:p_id/invitations", getProjectInvites);
 

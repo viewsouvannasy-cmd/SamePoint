@@ -394,7 +394,7 @@ const searchProject = async (
 
 // ============ project detail ============= //
 
-const getProjectDetailData = async (
+const getCurrentMemberAndProjectDetail = async (
   req: Request,
   res: Response,
   next: NextFunction,
@@ -756,7 +756,7 @@ export {
   switchArchiveProject,
   searchProject,
   sendInvitation,
-  getProjectDetailData,
+  getCurrentMemberAndProjectDetail,
   getProjectInvites,
   searchUserToJoinPorject,
   cancelInvitation,

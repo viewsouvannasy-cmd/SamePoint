@@ -21,7 +21,9 @@ export function ProjectHeaderSub({ title }: ProjectHeaderSubProps) {
         >
           {title}
         </Text>
-        <Text className="text-foreground-secondary">{data?.project_name}</Text>
+        <Text className="text-foreground-secondary">
+          {data?.project.project_name}
+        </Text>
       </View>
     </View>
   );

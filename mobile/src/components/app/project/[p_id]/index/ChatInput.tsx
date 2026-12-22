@@ -4,13 +4,13 @@ import { Pressable, TextInput, useColorScheme, View } from "react-native";
 // components
 import Icon from "@/components/icon/Icon";
 import { useCurrentMember } from "@/context/useCurrentMember";
-import { Chats } from "@/app/(project)/[p_id]";
+import { ProjectChats } from "@/types/data";
 
 interface ChatInputProps {
-  setReversedChats: Dispatch<SetStateAction<Chats[]>>;
+  setLocalMessage: Dispatch<SetStateAction<ProjectChats[] | undefined>>;
 }
 
-export function ChatInput({ setReversedChats }: ChatInputProps) {
+export function ChatInput({ setLocalMessage }: ChatInputProps) {
   const isDark = useColorScheme() === "dark";
 
   const [inputMessge, setInputMessage] = useState("");
@@ -20,15 +20,20 @@ export function ChatInput({ setReversedChats }: ChatInputProps) {
   const handleSendMessage = () => {
     if (!currentMember || inputMessge.length === 0) return;
 
-    setReversedChats((prev) => [
+    setLocalMessage((prev) => [
+      ...(prev ?? []),
       {
         mc_id: Date.now(), // temp id
-        m_id: 10,
-        user_name: "View",
+        p_id: currentMember.project.p_id,
+        m_id: currentMember.member.m_id,
+        user_name: currentMember.member.user_name,
+        avatar_seed: currentMember.member.avatar_seed,
+        profile_url: currentMember.member.profile_url,
+        position: currentMember.member.position,
         content: inputMessge,
+        type: "user",
         create_at: new Date(),
       },
-      ...prev,
     ]);
     setInputMessage("");
   };

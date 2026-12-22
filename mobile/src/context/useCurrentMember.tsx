@@ -1,10 +1,12 @@
 import { create } from "zustand";
 
-import type { ProjectDetail } from "@/types/data";
+import type { ProjectDetailAndCurrentMemberInfo } from "@/types/data";
 
 interface useCurrentMemberProp {
-  data: ProjectDetail | null;
-  setCurrentProjectData: (param: ProjectDetail | null) => void;
+  data: ProjectDetailAndCurrentMemberInfo | null;
+  setCurrentProjectData: (
+    param: ProjectDetailAndCurrentMemberInfo | null,
+  ) => void;
 }
 
 export const useCurrentMember = create<useCurrentMemberProp>((set) => ({

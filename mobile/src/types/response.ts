@@ -1,12 +1,13 @@
 import {
   InboxInvite,
   ProjectItemData,
-  ProjectDetail,
+  ProjectDetailAndCurrentMemberInfo,
   SearchUser,
   ProjectMembers,
   MemberDetail,
   ProjectArchive,
   ProjectInvitation,
+  ProjectChats,
 } from "./data";
 
 export interface BaseReponse {
@@ -59,8 +60,8 @@ export interface InviteDataList extends BaseReponse {
   data: InboxInvite[];
 }
 
-export interface ResProjectDetail extends BaseReponse {
-  data: [ProjectDetail];
+export interface ResProjectDetailAndCurrentMemberInfo extends BaseReponse {
+  data: [ProjectDetailAndCurrentMemberInfo];
 }
 
 export interface ResSearchUser extends BaseReponse {
@@ -77,6 +78,10 @@ export interface ResMemberDetail extends BaseReponse {
 
 export interface ResProjectInvitation extends BaseReponse {
   data: ProjectInvitation[];
+}
+
+export interface ResProjectChats extends BaseReponse {
+  data: ProjectChats[];
 }
 
 // ======= error response type ============= //

@@ -11,20 +11,19 @@ import { useCurrentMember } from "@/context/useCurrentMember";
 
 // utils
 import { formatDayLabel, isSameGroup } from "@/utils/calculate";
-
-import { Chats } from "@/app/(project)/[p_id]";
+import { ProjectChats } from "@/types/data";
 
 interface MessageItemProps {
-  item: Chats;
-  older: Chats;
-  newer: Chats;
+  item: ProjectChats;
+  older: ProjectChats | undefined;
+  newer: ProjectChats | undefined;
 }
 
 export function MessageItem({ item, older, newer }: MessageItemProps) {
   const { data } = useCurrentMember();
 
   const [isNewMessage] = useState(
-    () => Date.now() - item.create_at.getTime() < 1000,
+    () => Date.now() - new Date(item.create_at).getTime() < 1000,
   );
 
   // New day = no older message, or the older message is from a different day
@@ -43,7 +42,7 @@ export function MessageItem({ item, older, newer }: MessageItemProps) {
     .easing(Easing.out(Easing.cubic))
     .withInitialValues({ opacity: 0, transform: [{ translateY: 12 }] });
 
-  const isCurrentMember = item.m_id === data?.m_id;
+  const isCurrentMember = item.m_id === data?.member.m_id;
   const marginTop = isNewDay ? 0 : isFirstInGroup ? 16 : 4;
 
   return (
