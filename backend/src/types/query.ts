@@ -86,3 +86,16 @@ export interface ProjectInvitation {
   status: "accepted" | "pending" | "decline";
   create_at: Date;
 }
+
+export interface ProjectChats {
+  mc_id: number;
+  p_id: number;
+  m_id: number;
+  user_name: string;
+  avatar_seed: string;
+  profile_url: string;
+  position: string;
+  content: string;
+  type: "syetem" | "user";
+  create_at: Date;
+}

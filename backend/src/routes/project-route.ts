@@ -17,6 +17,7 @@ import {
   cancelInvitation,
   getProjectListMore,
   switchPinProject,
+  getProjectChats,
 } from "../controllers/project/project-controller.js";
 import {
   changeMemberPosition,
@@ -39,6 +40,7 @@ route.post("/archive/search", searchArchiveProject);
 
 // project project detail
 route.get("/:p_id/detail", getProjectDetailData);
+route.get("/:p_id/chats", getProjectChats);
 route.get("/:p_id/invitations", getProjectInvites);
 
 route.post("/:p_id/search", searchUserToJoinPorject);

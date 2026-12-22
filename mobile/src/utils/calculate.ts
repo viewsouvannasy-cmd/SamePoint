@@ -1,3 +1,4 @@
+import { Chats } from "@/app/(project)/[p_id]";
 import dayjs, { type ConfigType } from "dayjs";
 import isToday from "dayjs/plugin/isToday";
 import isYesterday from "dayjs/plugin/isYesterday";
@@ -70,18 +71,23 @@ export function formatInviteTime(
   return d.toLocaleDateString([], options);
 }
 
-export function isSameDay(a: ConfigType, b: ConfigType) {
-  return dayjs(a).isSame(b, "day");
+export function isSameGroup(older: Chats, newer: Chats) {
+  return (
+    older.m_id === newer.m_id &&
+    dayjs(newer.create_at).isSame(older.create_at, "day") &&
+    dayjs(newer.create_at).diff(older.create_at, "minute") < 30
+  );
 }
 
 export function formatDayLabel(date: ConfigType) {
   const d = dayjs(date);
+  const time = d.format("h:mm A");
 
-  if (d.isToday()) return "Today";
-  if (d.isYesterday()) return "Yesterday";
+  if (d.isToday()) return `Today AT ${time}`;
+  if (d.isYesterday()) return `Yesterday AT ${time}`;
 
   // show the year only when it's not the current year
-  return d.format(
-    d.isSame(dayjs(), "year") ? "ddd, MMM D" : "ddd, MMM D, YYYY",
-  );
+  const day = d.format(d.isSame(dayjs(), "year") ? "MMM D" : "MMM D, YYYY");
+
+  return `${day} AT ${time}`;
 }

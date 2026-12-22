@@ -1,5 +1,6 @@
 import { read_sql, write_sql } from "../../configs/database.js";
 import type {
+  ProjectChats,
   ProjectData,
   ProjectDetail,
   ProjectInvitation,
@@ -39,6 +40,13 @@ export const removeAllProjectMembers = async (p_id: number) => {
 export const removeAllProjectTasks = async (p_id: number) => {
   await write_sql`
   DELETE FROM tasks 
+  WHERE p_id = ${p_id}
+  `;
+};
+
+export const removeAllProjectChats = async (p_id: number) => {
+  await write_sql`
+  DELETE FROM member_chats
   WHERE p_id = ${p_id}
   `;
 };
@@ -360,4 +368,26 @@ export const updateMemberPinProjectStatus = async (
   SET is_pin = ${!current_pin_status}
   WHERE m_id = ${m_id}
   `;
+};
+
+export const readProjectChats = async (p_id: number) => {
+  return (await read_sql`
+    SELECT 
+      mc.mc_id,
+      mc.p_id,
+      mc.m_id,
+      u.user_name,
+      u.avatar_seed,
+      u.profile_url,
+      m.position,
+      mc.content,
+      mc.type,
+      mc.create_at
+    FROM member_chats AS mc 
+    INNER JOIN members AS m
+      ON mc.m_id = m.m_id
+    INNER JOIN users AS u 
+      ON m.user_id = u.user_id
+    WHERE mc.p_id = ${p_id}
+    `) as ProjectChats[];
 };

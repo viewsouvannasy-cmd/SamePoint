@@ -23,8 +23,10 @@ import {
   deleteProjectInvites,
   readProjectListMore,
   updateMemberPinProjectStatus,
+  removeAllProjectChats,
+  readProjectChats,
 } from "./project-query.js";
-import { writeNewMember } from "../../utils/query/insert.js";
+import { writeNewMember, writeNewMessage } from "../../utils/query/insert.js";
 
 // utils
 import {
@@ -52,6 +54,7 @@ import { getUserInfoSchema } from "../../validation/user-valid.js";
 
 // type
 import type { Request, Response, NextFunction } from "express";
+import { getUserName } from "../../utils/query/read.js";
 
 // create project
 const createProject = async (
@@ -75,8 +78,19 @@ const createProject = async (
     // create project
     const [newProject] = await writeNewProject(project_name, describe);
 
-    // write user create project be the first member
-    await writeNewMember(newProject.p_id, user_id, "admin", true);
+    const [[firstMember], [userName]] = await Promise.all([
+      // write user create project be the first member
+      writeNewMember(newProject.p_id, user_id, "admin", true),
+      getUserName(user_id),
+    ]);
+
+    // write the system messsage that was user just create the project
+    await writeNewMessage(
+      newProject.p_id,
+      firstMember.m_id,
+      `${userName.user_name} was create the ${project_name} project`,
+      "system",
+    );
 
     res.status(201).json({ ok: true, msg: "Create project success", data: [] });
   } catch (error) {
@@ -218,6 +232,7 @@ const deleteProject = async (
       removeAllProjectMembers(p_id),
       removeAllProjectInboxs(p_id),
       removeAllProjectTasks(p_id),
+      removeAllProjectChats(p_id),
     ]);
 
     res.status(200).json({ ok: true, msg: "Delete project success", data: [] });
@@ -692,6 +707,44 @@ const switchPinProject = async (
   }
 };
 
+const getProjectChats = async (
+  req: Request,
+  res: Response,
+  next: NextFunction,
+) => {
+  try {
+    const parse = projectDetailCommonSchema.safeParse({
+      ...req.body,
+      p_id: Number(req.params.p_id),
+    });
+
+    if (!parse.success) {
+      return res
+        .status(400)
+        .json({ ok: false, msg: parse.error.issues[0].message, data: [] });
+    }
+
+    const { user_id, p_id } = parse.data;
+
+    // check is user is member of the project
+    const isMember = await isUserMember(p_id, user_id);
+    if (!isMember) {
+      return res
+        .status(401)
+        .json({ ok: false, msg: "Invliad members", data: [] });
+    }
+
+    // get project chats
+    const results = await readProjectChats(p_id);
+
+    res
+      .status(200)
+      .json({ ok: true, msg: "Get project chats success", data: results });
+  } catch (error) {
+    next(error);
+  }
+};
+
 export {
   createProject,
   deleteProject,
@@ -708,4 +761,5 @@ export {
   searchUserToJoinPorject,
   cancelInvitation,
   switchPinProject,
+  getProjectChats,
 };
