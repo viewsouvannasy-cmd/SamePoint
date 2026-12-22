@@ -1,5 +1,6 @@
 import { View, Text } from "react-native";
 import Animated, { FadeInDown, Easing } from "react-native-reanimated";
+import dayjs from "dayjs";
 import { useState } from "react";
 
 // components
@@ -9,46 +10,40 @@ import { UserProfile } from "@/components/avatar/UserProfile";
 import { useCurrentMember } from "@/context/useCurrentMember";
 
 // utils
-import { formatDayLabel, isSameDay } from "@/utils/calculate";
+import { formatDayLabel, isSameGroup } from "@/utils/calculate";
 
 import { Chats } from "@/app/(project)/[p_id]";
 
 interface MessageItemProps {
-  reversedChats: Chats[];
   item: Chats;
-  index: number;
+  older: Chats;
+  newer: Chats;
 }
 
-export function MessageItem({ reversedChats, item, index }: MessageItemProps) {
+export function MessageItem({ item, older, newer }: MessageItemProps) {
   const { data } = useCurrentMember();
 
   const [isNewMessage] = useState(
     () => Date.now() - item.create_at.getTime() < 1000,
   );
 
-  // Older message (appears ABOVE on screen in an inverted list)
-  const older = reversedChats[index + 1];
-  // Newer message (appears BELOW on screen in an inverted list)
-  const newer = reversedChats[index - 1];
-
   // New day = no older message, or the older message is from a different day
-  const isNewDay = !older || !isSameDay(older.create_at, item.create_at);
+  const isNewDay =
+    !older || !dayjs(item.create_at).isSame(older.create_at, "day");
 
-  // First in group (top of the group): older message is from another sender or another day
-  const isFirstInGroup = !older || older.m_id !== item.m_id || isNewDay;
+  const isFirstInGroup = !older || !isSameGroup(older, item);
+  const isLastInGroup = !newer || !isSameGroup(item, newer);
 
-  // Last in group (bottom of the group): newer message is from another sender or another day
-  const isLastInGroup =
-    !newer ||
-    newer.m_id !== item.m_id ||
-    !isSameDay(newer.create_at, item.create_at);
+  const isTimeGap =
+    !isNewDay &&
+    !!older &&
+    dayjs(item.create_at).diff(older.create_at, "minute") >= 30;
 
   const entering = FadeInDown.duration(220)
     .easing(Easing.out(Easing.cubic))
     .withInitialValues({ opacity: 0, transform: [{ translateY: 12 }] });
 
   const isCurrentMember = item.m_id === data?.m_id;
-
   const marginTop = isNewDay ? 0 : isFirstInGroup ? 16 : 4;
 
   return (
@@ -59,6 +54,19 @@ export function MessageItem({ reversedChats, item, index }: MessageItemProps) {
           <View className="bg-background-muted rounded-full px-3 py-1">
             <Text className="text-foreground-secondary text-xs font-medium">
               {formatDayLabel(item.create_at)}
+            </Text>
+          </View>
+        </View>
+      )}
+
+      {/* time separator gap 30 min */}
+      {isTimeGap && (
+        <View className={`items-center ${!older ? "mb-4" : "my-4"}`}>
+          <View className="bg-background-muted rounded-full px-3 py-1">
+            <Text className="text-foreground-secondary text-xs font-medium">
+              {dayjs(item.create_at).isToday()
+                ? dayjs(item.create_at).format("h:mm A")
+                : formatDayLabel(item.create_at)}
             </Text>
           </View>
         </View>

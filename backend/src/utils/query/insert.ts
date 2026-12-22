@@ -5,8 +5,8 @@ export const writeNewMember = async (
   user_id: number,
   position: string,
   is_owner: boolean,
-): Promise<void> => {
-  await write_sql`
+) => {
+  return (await write_sql`
     INSERT INTO members (p_id, user_id, position, is_owner)
     VALUES (
     ${p_id},
@@ -14,5 +14,23 @@ export const writeNewMember = async (
     ${position},
     ${is_owner}
     )
-    `;
+    RETURNING m_id
+    `) as { m_id: number }[];
+};
+
+export const writeNewMessage = async (
+  p_id: number,
+  m_id: number,
+  content: string,
+  type: "user" | "system",
+) => {
+  return write_sql`
+  INSERT INTO member_chats (p_id ,m_id , content, type)
+  VALUES (
+  ${p_id},
+  ${m_id},
+  ${content},
+  ${type}
+  )
+  `;
 };
