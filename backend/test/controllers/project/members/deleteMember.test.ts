@@ -4,8 +4,7 @@ import type { NextFunction, Request, Response } from "express";
 // --- Mocks ---
 
 vi.mock("../../../../src/controllers/project/members/member-query.js", () => ({
-  removeMember: vi.fn(),
-  removeAllMemberTasks: vi.fn(),
+  memberLeaveProject: vi.fn(),
   removeInvite: vi.fn(),
 }));
 
@@ -13,14 +12,18 @@ vi.mock("../../../../src/utils/query/checkOwner.js", () => ({
   isProjectOwner: vi.fn(),
 }));
 
+vi.mock("../../../../src/utils/query/insert.js", () => ({
+  writeNewMessage: vi.fn(),
+}));
+
 // --- Imports (after mocks) ---
 
 import {
-  removeMember,
-  removeAllMemberTasks,
+  memberLeaveProject,
   removeInvite,
 } from "../../../../src/controllers/project/members/member-query.js";
 import { isProjectOwner } from "../../../../src/utils/query/checkOwner.js";
+import { writeNewMessage } from "../../../../src/utils/query/insert.js";
 import { deleteMember } from "../../../../src/controllers/project/members/member-controller.js";
 
 // --- Helpers ---
@@ -62,7 +65,7 @@ describe("deleteMember", () => {
         data: [],
       });
       expect(isProjectOwner).not.toHaveBeenCalled();
-      expect(removeMember).not.toHaveBeenCalled();
+      expect(memberLeaveProject).not.toHaveBeenCalled();
       expect(next).not.toHaveBeenCalled();
     });
 
@@ -134,9 +137,9 @@ describe("deleteMember", () => {
         msg: "You are not be able to delete user",
         data: [],
       });
-      expect(removeMember).not.toHaveBeenCalled();
-      expect(removeAllMemberTasks).not.toHaveBeenCalled();
+      expect(memberLeaveProject).not.toHaveBeenCalled();
       expect(removeInvite).not.toHaveBeenCalled();
+      expect(writeNewMessage).not.toHaveBeenCalled();
       expect(next).not.toHaveBeenCalled();
     });
   });
@@ -144,22 +147,29 @@ describe("deleteMember", () => {
   // ── Success Cases ─────────────────────────────────────────────────────────
 
   describe("Success", () => {
-    it("removes member, member tasks, and invite and returns 200", async () => {
+    it("marks member as left, removes invite, logs system message, and returns 200", async () => {
       const req = makeReq({ user_id: 1 }, { p_id: "20", m_id: "33" });
       const { res, status, json } = mockResponse();
       const next = mockNext();
 
       vi.mocked(isProjectOwner).mockResolvedValueOnce(true);
-      vi.mocked(removeMember).mockResolvedValueOnce([{ member_user_id: 77 }]);
-      vi.mocked(removeAllMemberTasks).mockResolvedValueOnce();
+      vi.mocked(memberLeaveProject).mockResolvedValueOnce([
+        { member_user_id: 77 },
+      ]);
       vi.mocked(removeInvite).mockResolvedValueOnce();
+      vi.mocked(writeNewMessage).mockResolvedValueOnce([] as never);
 
       await deleteMember(req, res, next);
 
       expect(isProjectOwner).toHaveBeenCalledWith(1, 20);
-      expect(removeMember).toHaveBeenCalledWith(33);
-      expect(removeAllMemberTasks).toHaveBeenCalledWith(33);
+      expect(memberLeaveProject).toHaveBeenCalledWith(33);
       expect(removeInvite).toHaveBeenCalledWith(20, 77);
+      expect(writeNewMessage).toHaveBeenCalledWith(
+        20,
+        33,
+        "was exited the project",
+        "system",
+      );
       expect(status).toHaveBeenCalledWith(200);
       expect(json).toHaveBeenCalledWith({
         ok: true,
@@ -169,26 +179,25 @@ describe("deleteMember", () => {
       expect(next).not.toHaveBeenCalled();
     });
 
-    it("responds 200 when removeMember returns Infinity fallback (no matching member row)", async () => {
+    it("responds 401 when memberLeaveProject returns Infinity fallback (no matching member row)", async () => {
       const req = makeReq({ user_id: 1 }, { p_id: "20", m_id: "999" });
       const { res, status, json } = mockResponse();
       const next = mockNext();
 
       vi.mocked(isProjectOwner).mockResolvedValueOnce(true);
-      vi.mocked(removeMember).mockResolvedValueOnce([
+      vi.mocked(memberLeaveProject).mockResolvedValueOnce([
         { member_user_id: Infinity },
       ]);
-      vi.mocked(removeAllMemberTasks).mockResolvedValueOnce();
       vi.mocked(removeInvite).mockResolvedValueOnce();
+      vi.mocked(writeNewMessage).mockResolvedValueOnce([] as never);
 
       await deleteMember(req, res, next);
 
-      expect(removeMember).toHaveBeenCalledWith(999);
-      expect(removeAllMemberTasks).toHaveBeenCalledWith(999);
-      expect(status).toHaveBeenCalledWith(200);
+      expect(memberLeaveProject).toHaveBeenCalledWith(999);
+      expect(status).toHaveBeenCalledWith(401);
       expect(json).toHaveBeenCalledWith({
         ok: true,
-        msg: "Remove member success",
+        msg: "Member not found",
         data: [],
       });
       expect(next).not.toHaveBeenCalled();
@@ -209,24 +218,24 @@ describe("deleteMember", () => {
       await deleteMember(req, res, next);
 
       expect(next).toHaveBeenCalledWith(dbError);
-      expect(removeMember).not.toHaveBeenCalled();
+      expect(memberLeaveProject).not.toHaveBeenCalled();
       expect(status).not.toHaveBeenCalled();
     });
 
-    it("calls next with error when removeMember or removeAllMemberTasks throws", async () => {
+    it("calls next with error when memberLeaveProject throws", async () => {
       const req = makeReq({ user_id: 1 }, { p_id: "20", m_id: "33" });
       const { res, status } = mockResponse();
       const next = mockNext();
-      const dbError = new Error("Failed to remove member tasks");
+      const dbError = new Error("Failed to remove member");
 
       vi.mocked(isProjectOwner).mockResolvedValueOnce(true);
-      vi.mocked(removeMember).mockResolvedValueOnce([{ member_user_id: 77 }]);
-      vi.mocked(removeAllMemberTasks).mockRejectedValueOnce(dbError);
+      vi.mocked(memberLeaveProject).mockRejectedValueOnce(dbError);
 
       await deleteMember(req, res, next);
 
       expect(next).toHaveBeenCalledWith(dbError);
       expect(removeInvite).not.toHaveBeenCalled();
+      expect(writeNewMessage).not.toHaveBeenCalled();
       expect(status).not.toHaveBeenCalled();
     });
 
@@ -237,9 +246,11 @@ describe("deleteMember", () => {
       const dbError = new Error("Failed to remove invite");
 
       vi.mocked(isProjectOwner).mockResolvedValueOnce(true);
-      vi.mocked(removeMember).mockResolvedValueOnce([{ member_user_id: 77 }]);
-      vi.mocked(removeAllMemberTasks).mockResolvedValueOnce();
+      vi.mocked(memberLeaveProject).mockResolvedValueOnce([
+        { member_user_id: 77 },
+      ]);
       vi.mocked(removeInvite).mockRejectedValueOnce(dbError);
+      vi.mocked(writeNewMessage).mockResolvedValueOnce([] as never);
 
       await deleteMember(req, res, next);
 

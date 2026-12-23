@@ -20,7 +20,7 @@ vi.mock("../../../src/utils/project/format.js", () => ({
 import { readProjectDetail } from "../../../src/controllers/project/project-query.js";
 import { isUserMember } from "../../../src/utils/query/checkValid.js";
 import { formatProjectDetail } from "../../../src/utils/project/format.js";
-import { getProjectDetailData } from "../../../src/controllers/project/project-controller.js";
+import { getCurrentMemberAndProjectDetail } from "../../../src/controllers/project/project-controller.js";
 
 // --- Helpers ---
 
@@ -35,11 +35,11 @@ const mockNext = () => vi.fn() as unknown as NextFunction;
 const makeReq = (
   body: unknown,
   params: Record<string, string> = { p_id: "1" },
-): Request => ({ body, params } as unknown as Request);
+): Request => ({ body, params }) as unknown as Request;
 
 // --- Tests ---
 
-describe("getProjectDetailData", () => {
+describe("getCurrentMemberAndProjectDetail", () => {
   beforeEach(() => {
     vi.clearAllMocks();
   });
@@ -52,7 +52,7 @@ describe("getProjectDetailData", () => {
       const { res, status, json } = mockResponse();
       const next = mockNext();
 
-      await getProjectDetailData(req, res, next);
+      await getCurrentMemberAndProjectDetail(req, res, next);
 
       expect(status).toHaveBeenCalledWith(400);
       expect(json).toHaveBeenCalledWith({
@@ -70,7 +70,7 @@ describe("getProjectDetailData", () => {
       const { res, status, json } = mockResponse();
       const next = mockNext();
 
-      await getProjectDetailData(req, res, next);
+      await getCurrentMemberAndProjectDetail(req, res, next);
 
       expect(status).toHaveBeenCalledWith(400);
       expect(json).toHaveBeenCalledWith({
@@ -86,7 +86,7 @@ describe("getProjectDetailData", () => {
       const { res, status, json } = mockResponse();
       const next = mockNext();
 
-      await getProjectDetailData(req, res, next);
+      await getCurrentMemberAndProjectDetail(req, res, next);
 
       expect(status).toHaveBeenCalledWith(400);
       expect(json).toHaveBeenCalledWith({
@@ -102,7 +102,7 @@ describe("getProjectDetailData", () => {
       const { res, status, json } = mockResponse();
       const next = mockNext();
 
-      await getProjectDetailData(req, res, next);
+      await getCurrentMemberAndProjectDetail(req, res, next);
 
       expect(status).toHaveBeenCalledWith(400);
       expect(json).toHaveBeenCalledWith({
@@ -124,7 +124,7 @@ describe("getProjectDetailData", () => {
 
       vi.mocked(isUserMember).mockResolvedValueOnce(undefined);
 
-      await getProjectDetailData(req, res, next);
+      await getCurrentMemberAndProjectDetail(req, res, next);
 
       expect(isUserMember).toHaveBeenCalledWith(12, 5);
       expect(status).toHaveBeenCalledWith(401);
@@ -154,9 +154,14 @@ describe("getProjectDetailData", () => {
           project_name: "SamePoint",
           describe: "Team collaboration",
           user_id: 3,
+          user_name: "Alice",
+          profile_url: null,
+          avatar_seed: "seed-a",
+          position: "Owner",
           is_owner: true,
           is_archive_project: false,
-          avatar_seed: "seed-a",
+          is_pin: false,
+          left_at: null,
         },
         {
           p_id: 25,
@@ -164,20 +169,37 @@ describe("getProjectDetailData", () => {
           project_name: "SamePoint",
           describe: "Team collaboration",
           user_id: 4,
+          user_name: "Bob",
+          profile_url: null,
+          avatar_seed: "seed-b",
+          position: "Backend",
           is_owner: false,
           is_archive_project: false,
-          avatar_seed: "seed-b",
+          is_pin: false,
+          left_at: null,
         },
       ];
 
       const mockFormattedDetail = {
-        p_id: 25,
-        m_id: 10,
-        project_name: "SamePoint",
-        describe: "Team collaboration",
-        is_owner: true,
-        is_archive_project: false,
-        member_seeds: ["seed-a", "seed-b"],
+        member: {
+          m_id: 10,
+          user_name: "Alice",
+          avatar_seed: "seed-a",
+          profile_url: null,
+          is_owner: true,
+          is_archive_project: false,
+          is_pin: false,
+          position: "Owner",
+        },
+        project: {
+          p_id: 25,
+          project_name: "SamePoint",
+          describe: "Team collaboration",
+          member_seeds: [
+            { avatar_seed: "seed-a", profile_url: null },
+            { avatar_seed: "seed-b", profile_url: null },
+          ],
+        },
       };
 
       vi.mocked(isUserMember).mockResolvedValueOnce({ m_id: 10 });
@@ -188,7 +210,7 @@ describe("getProjectDetailData", () => {
         mockFormattedDetail as never,
       );
 
-      await getProjectDetailData(req, res, next);
+      await getCurrentMemberAndProjectDetail(req, res, next);
 
       expect(isUserMember).toHaveBeenCalledWith(25, 3);
       expect(readProjectDetail).toHaveBeenCalledWith(25);
@@ -214,7 +236,7 @@ describe("getProjectDetailData", () => {
 
       vi.mocked(isUserMember).mockRejectedValueOnce(dbError);
 
-      await getProjectDetailData(req, res, next);
+      await getCurrentMemberAndProjectDetail(req, res, next);
 
       expect(next).toHaveBeenCalledWith(dbError);
       expect(readProjectDetail).not.toHaveBeenCalled();
@@ -231,7 +253,7 @@ describe("getProjectDetailData", () => {
       vi.mocked(isUserMember).mockResolvedValueOnce({ m_id: 10 });
       vi.mocked(readProjectDetail).mockRejectedValueOnce(dbError);
 
-      await getProjectDetailData(req, res, next);
+      await getCurrentMemberAndProjectDetail(req, res, next);
 
       expect(next).toHaveBeenCalledWith(dbError);
       expect(formatProjectDetail).not.toHaveBeenCalled();
@@ -250,7 +272,7 @@ describe("getProjectDetailData", () => {
         throw formatError;
       });
 
-      await getProjectDetailData(req, res, next);
+      await getCurrentMemberAndProjectDetail(req, res, next);
 
       expect(next).toHaveBeenCalledWith(formatError);
       expect(status).not.toHaveBeenCalled();
