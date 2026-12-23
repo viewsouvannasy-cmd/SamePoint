@@ -14,7 +14,8 @@ const readProjectMembers = async (p_id: number) => {
   FROM members AS m
   INNER JOIN users AS u 
     ON m.user_id = u.user_id
-  WHERE p_id = ${p_id}
+  WHERE m.p_id = ${p_id}
+    AND m.left_at IS NULL
   `) as ProjectMembers[];
 };
 
@@ -49,6 +50,29 @@ const removeMember = async (m_id: number) => {
   }
 
   return rows;
+};
+
+const memberLeaveProject = async (m_id: number) => {
+  const rows = (await write_sql`
+  UPDATE members 
+  SET left_at = NOW()
+  WHERE m_id = ${m_id}
+  RETURNING user_id AS member_user_id
+  `) as { member_user_id: number }[];
+
+  if (rows.length === 0) {
+    return [{ member_user_id: Infinity }];
+  }
+
+  return rows;
+};
+
+const memberReturnToProject = async (m_id: number) => {
+  await write_sql`
+  UPDATE members 
+  SET left_at = ${null}
+  WHERE m_id = ${m_id}
+  `;
 };
 
 const removeInvite = async (p_id: number, user_id: number) => {
@@ -93,6 +117,8 @@ const removeAllMemberTasks = async (m_id: number) => {
 export {
   readProjectMembers,
   removeMember,
+  memberLeaveProject,
+  memberReturnToProject,
   removeInvite,
   readSearchMembers,
   readMemberDetail,

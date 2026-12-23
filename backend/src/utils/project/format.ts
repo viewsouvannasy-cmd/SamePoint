@@ -1,6 +1,6 @@
 import type {
   ProjectData,
-  ProjectDetail,
+  ProjectDetailAndCurrentMember,
   ProjectMembersData,
   TaskDate,
   TotalEachState,
@@ -110,37 +110,55 @@ function isThenMoreEightMinAgo(time: Date) {
   return Date.now() - time.getTime() > eightMinutesMs;
 }
 
-export function formatProjectDetail(user_id: number, data: ProjectDetail[]) {
-  const results: Partial<{
-    p_id: number;
-    m_id: number;
-    project_name: string;
-    describe: string;
-    is_owner: boolean;
-    is_archive_project: boolean;
-    is_pin: boolean;
-    member_seeds: { avatar_seed: string; profile_url: string | null }[];
-  }> = {};
+export function formatProjectDetail(
+  user_id: number,
+  data: ProjectDetailAndCurrentMember[],
+) {
+  const results: {
+    member?: {
+      m_id: number;
+      user_name: string;
+      avatar_seed: string;
+      profile_url: string | null;
+      is_owner: boolean;
+      is_archive_project: boolean;
+      is_pin: boolean;
+      position: string;
+    };
+    project?: {
+      p_id: number;
+      project_name: string;
+      describe: string;
+      member_seeds: { avatar_seed: string; profile_url: string | null }[];
+    };
+  } = {};
 
-  results.p_id = data[0].p_id;
-  results.project_name = data[0].project_name;
-  results.describe = data[0].describe;
+  const first = data[0];
+  if (first) {
+    results.project = {
+      p_id: first.p_id,
+      project_name: first.project_name,
+      describe: first.describe,
+      member_seeds: [],
+    };
+  }
 
   data.forEach((item) => {
     if (user_id === item.user_id) {
-      results.is_owner = item.is_owner;
-      results.m_id = item.m_id;
-      results.is_archive_project = item.is_archive_project;
-      results.is_pin = item.is_pin;
-    }
-    if (results.member_seeds === undefined) {
-      results.member_seeds = [];
-      results.member_seeds.push({
+      results.member = {
+        m_id: item.m_id,
+        user_name: item.user_name,
         avatar_seed: item.avatar_seed,
         profile_url: item.profile_url,
-      });
-    } else {
-      results.member_seeds.push({
+        is_owner: item.is_owner,
+        is_archive_project: item.is_archive_project,
+        is_pin: item.is_pin,
+        position: item.position,
+      };
+    }
+
+    if (item.left_at === null) {
+      results?.project?.member_seeds.push({
         avatar_seed: item.avatar_seed,
         profile_url: item.profile_url,
       });

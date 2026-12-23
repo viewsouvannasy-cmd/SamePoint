@@ -8,6 +8,7 @@ vi.mock("../../../src/controllers/project/project-query.js", () => ({
   removeAllProjectMembers: vi.fn(),
   removeAllProjectInboxs: vi.fn(),
   removeAllProjectTasks: vi.fn(),
+  removeAllProjectChats: vi.fn(),
 }));
 
 vi.mock("../../../src/utils/query/checkOwner.js", () => ({
@@ -21,6 +22,7 @@ import {
   removeAllProjectMembers,
   removeAllProjectInboxs,
   removeAllProjectTasks,
+  removeAllProjectChats,
 } from "../../../src/controllers/project/project-query.js";
 import { isProjectOwner } from "../../../src/utils/query/checkOwner.js";
 import { deleteProject } from "../../../src/controllers/project/project-controller.js";
@@ -142,6 +144,7 @@ describe("deleteProject", () => {
       expect(removeAllProjectMembers).not.toHaveBeenCalled();
       expect(removeAllProjectInboxs).not.toHaveBeenCalled();
       expect(removeAllProjectTasks).not.toHaveBeenCalled();
+      expect(removeAllProjectChats).not.toHaveBeenCalled();
       expect(next).not.toHaveBeenCalled();
     });
   });
@@ -159,6 +162,7 @@ describe("deleteProject", () => {
       vi.mocked(removeAllProjectMembers).mockResolvedValueOnce();
       vi.mocked(removeAllProjectInboxs).mockResolvedValueOnce();
       vi.mocked(removeAllProjectTasks).mockResolvedValueOnce();
+      vi.mocked(removeAllProjectChats).mockResolvedValueOnce();
 
       await deleteProject(req, res, next);
 
@@ -167,6 +171,7 @@ describe("deleteProject", () => {
       expect(removeAllProjectMembers).toHaveBeenCalledWith(42);
       expect(removeAllProjectInboxs).toHaveBeenCalledWith(42);
       expect(removeAllProjectTasks).toHaveBeenCalledWith(42);
+      expect(removeAllProjectChats).toHaveBeenCalledWith(42);
       expect(status).toHaveBeenCalledWith(200);
       expect(json).toHaveBeenCalledWith({
         ok: true,
@@ -206,6 +211,7 @@ describe("deleteProject", () => {
       vi.mocked(removeAllProjectMembers).mockResolvedValueOnce();
       vi.mocked(removeAllProjectInboxs).mockResolvedValueOnce();
       vi.mocked(removeAllProjectTasks).mockRejectedValueOnce(dbError);
+      vi.mocked(removeAllProjectChats).mockResolvedValueOnce();
 
       await deleteProject(req, res, next);
 

@@ -51,7 +51,7 @@ export function MemberItem({ item }: MemberItemProps) {
               {item.user_name}
             </Text>
 
-            {item.m_id === data?.m_id && (
+            {item.m_id === data?.member.m_id && (
               <Text
                 className={`rounded-full px-2.5 py-0.5 text-sm font-semibold ${
                   isDark

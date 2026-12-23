@@ -36,7 +36,7 @@ export function ProjectDangerSheet({ sheetRef }: RemoveMemberSheetProps) {
   const { mutate: leaveProject, isPending: isPendingLeaveProject } =
     useLeaveProject();
 
-  const isPending = data?.is_owner
+  const isPending = data?.member.is_owner
     ? isPendingDeleteProject
     : isPendingLeaveProject;
 
@@ -48,7 +48,7 @@ export function ProjectDangerSheet({ sheetRef }: RemoveMemberSheetProps) {
     if (!data) return;
     router.replace("/(tab)");
     deleteProject({
-      p_id: data?.p_id,
+      p_id: data?.project.p_id,
     });
   };
 
@@ -56,7 +56,7 @@ export function ProjectDangerSheet({ sheetRef }: RemoveMemberSheetProps) {
     if (!data) return;
     router.replace("/(tab)");
     leaveProject({
-      p_id: data?.p_id,
+      p_id: data?.project.p_id,
     });
   };
 
@@ -95,19 +95,21 @@ export function ProjectDangerSheet({ sheetRef }: RemoveMemberSheetProps) {
         className="bg-background gap-4 px-5"
       >
         <Text className="text-foreground text-[24px] font-semibold">
-          {data?.is_owner ? "Delete" : "Leave"}{" "}
+          {data?.member.is_owner ? "Delete" : "Leave"}{" "}
           <Text className="italic">&quot;</Text>
-          {data?.project_name}
+          {data?.project.project_name}
           <Text className="italic">&quot;</Text> ?
         </Text>
         <Text className="text-foreground-secondary text-lg">
-          {data?.is_owner
+          {data?.member.is_owner
             ? "All the data in the project will got remove and you are not be able to restore it."
             : "You are will not be able to access chats , tasks or receivec notification from thh this project."}
         </Text>
         <View className="gap-4">
           <Pressable
-            onPress={data?.is_owner ? handleDeleteProject : handleLeaveProject}
+            onPress={
+              data?.member.is_owner ? handleDeleteProject : handleLeaveProject
+            }
             className="bg-error h-14 flex-row items-center justify-center gap-2 rounded-full active:opacity-75"
           >
             {isPending ? (
@@ -120,7 +122,7 @@ export function ProjectDangerSheet({ sheetRef }: RemoveMemberSheetProps) {
               />
             ) : (
               <>
-                {data?.is_owner ? (
+                {data?.member.is_owner ? (
                   <Icon
                     name="trash"
                     size={19}

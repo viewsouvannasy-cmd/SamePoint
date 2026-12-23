@@ -31,7 +31,7 @@ class FakeWebSocket {
 function loadConnectWebSocket() {
   jest.resetModules();
   FakeWebSocket.instances = [];
-  global.WebSocket = FakeWebSocket as unknown as typeof WebSocket;
+  globalThis.WebSocket = FakeWebSocket as unknown as typeof WebSocket;
 
   return {
     connectWebSocket: require("@/api/ws/ws").default as (

@@ -33,10 +33,10 @@ const Members = () => {
     data: membersData,
     refetch,
     isRefetching,
-  } = useGetProjectMembers(data?.p_id);
+  } = useGetProjectMembers(data?.project.p_id);
 
   const { data: searchData, isLoading } = useSearchMembers(
-    data?.p_id,
+    data?.project.p_id,
     inputSearch,
   );
 

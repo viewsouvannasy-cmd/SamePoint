@@ -4,7 +4,10 @@ import { render, fireEvent } from "@testing-library/react-native";
 
 import { MemberItem } from "@/components/app/project/member/MemberItem";
 import { useCurrentMember } from "@/context/useCurrentMember";
-import type { ProjectDetail, ProjectMembers } from "@/types/data";
+import type {
+  ProjectDetailAndCurrentMemberInfo,
+  ProjectMembers,
+} from "@/types/data";
 
 // ─── Mocks ───────────────────────────────────────────────────────────────────
 
@@ -55,15 +58,23 @@ jest.mock("@/context/useCurrentMember", () => ({
 
 const mockedUseCurrentMember = jest.mocked(useCurrentMember);
 
-const mockCurrentMember: ProjectDetail = {
-  p_id: 25,
-  m_id: 10,
-  describe: "Team collaboration",
-  project_name: "SamePoint",
-  is_owner: true,
-  is_archive_project: false,
-  is_pin: false,
-  member_seeds: [],
+const mockCurrentMember: ProjectDetailAndCurrentMemberInfo = {
+  member: {
+    m_id: 10,
+    user_name: "Alice",
+    avatar_seed: "seed-alice",
+    profile_url: null,
+    is_owner: true,
+    is_archive_project: false,
+    is_pin: false,
+    position: "Owner",
+  },
+  project: {
+    p_id: 25,
+    project_name: "SamePoint",
+    describe: "Team collaboration",
+    member_seeds: [],
+  },
 };
 
 const makeMember = (

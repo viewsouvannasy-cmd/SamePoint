@@ -13,12 +13,16 @@ vi.mock("../../../src/controllers/project/project-query.js", () => ({
 
 vi.mock("../../../src/utils/query/insert.js", () => ({
   writeNewMember: vi.fn(),
+  writeNewMessage: vi.fn(),
 }));
 
 // --- Imports (after mocks) ---
 
 import { writeNewProject } from "../../../src/controllers/project/project-query.js";
-import { writeNewMember } from "../../../src/utils/query/insert.js";
+import {
+  writeNewMember,
+  writeNewMessage,
+} from "../../../src/utils/query/insert.js";
 import { createProject } from "../../../src/controllers/project/project-controller.js";
 
 // --- Helpers ---
@@ -194,7 +198,8 @@ describe("createProject", () => {
       const next = mockNext();
 
       vi.mocked(writeNewProject).mockResolvedValueOnce([{ p_id: 42 }]);
-      vi.mocked(writeNewMember).mockResolvedValueOnce();
+      vi.mocked(writeNewMember).mockResolvedValueOnce([{ m_id: 7 }]);
+      vi.mocked(writeNewMessage).mockResolvedValueOnce([] as never);
 
       await createProject(req, res, next);
 
@@ -203,6 +208,12 @@ describe("createProject", () => {
         "A groundbreaking secret project",
       );
       expect(writeNewMember).toHaveBeenCalledWith(42, 1, "admin", true);
+      expect(writeNewMessage).toHaveBeenCalledWith(
+        42,
+        7,
+        "created Project Pegasus",
+        "system",
+      );
       expect(status).toHaveBeenCalledWith(201);
       expect(json).toHaveBeenCalledWith({
         ok: true,
@@ -221,12 +232,19 @@ describe("createProject", () => {
       const next = mockNext();
 
       vi.mocked(writeNewProject).mockResolvedValueOnce([{ p_id: 99 }]);
-      vi.mocked(writeNewMember).mockResolvedValueOnce();
+      vi.mocked(writeNewMember).mockResolvedValueOnce([{ m_id: 8 }]);
+      vi.mocked(writeNewMessage).mockResolvedValueOnce([] as never);
 
       await createProject(req, res, next);
 
       expect(writeNewProject).toHaveBeenCalledWith("Minimal Project", "");
       expect(writeNewMember).toHaveBeenCalledWith(99, 2, "admin", true);
+      expect(writeNewMessage).toHaveBeenCalledWith(
+        99,
+        8,
+        "created Minimal Project",
+        "system",
+      );
       expect(status).toHaveBeenCalledWith(201);
       expect(json).toHaveBeenCalledWith({
         ok: true,
@@ -246,7 +264,8 @@ describe("createProject", () => {
       const next = mockNext();
 
       vi.mocked(writeNewProject).mockResolvedValueOnce([{ p_id: 10 }]);
-      vi.mocked(writeNewMember).mockResolvedValueOnce();
+      vi.mocked(writeNewMember).mockResolvedValueOnce([{ m_id: 9 }]);
+      vi.mocked(writeNewMessage).mockResolvedValueOnce([] as never);
 
       await createProject(req, res, next);
 
@@ -255,6 +274,12 @@ describe("createProject", () => {
         "Trimmed description",
       );
       expect(writeNewMember).toHaveBeenCalledWith(10, 3, "admin", true);
+      expect(writeNewMessage).toHaveBeenCalledWith(
+        10,
+        9,
+        "created Trimmed Project",
+        "system",
+      );
       expect(status).toHaveBeenCalledWith(201);
     });
   });
@@ -301,7 +326,28 @@ describe("createProject", () => {
         "Test description",
       );
       expect(writeNewMember).toHaveBeenCalledWith(42, 1, "admin", true);
+      expect(writeNewMessage).not.toHaveBeenCalled();
       expect(next).toHaveBeenCalledWith(memberError);
+      expect(status).not.toHaveBeenCalled();
+    });
+
+    it("calls next with error when writeNewMessage throws", async () => {
+      const req = makeReq({
+        user_id: 1,
+        project_name: "Project Alpha",
+        describe: "Test description",
+      });
+      const { res, status } = mockResponse();
+      const next = mockNext();
+      const msgError = new Error("Message insert failed");
+
+      vi.mocked(writeNewProject).mockResolvedValueOnce([{ p_id: 42 }]);
+      vi.mocked(writeNewMember).mockResolvedValueOnce([{ m_id: 7 }]);
+      vi.mocked(writeNewMessage).mockRejectedValueOnce(msgError);
+
+      await createProject(req, res, next);
+
+      expect(next).toHaveBeenCalledWith(msgError);
       expect(status).not.toHaveBeenCalled();
     });
   });

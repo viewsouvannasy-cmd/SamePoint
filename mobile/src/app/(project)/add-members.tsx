@@ -45,7 +45,7 @@ const AddMembers = () => {
   const [isSuccess, setIsSuccess] = useState(false);
 
   const { data: searchData, isFetching } = useSearchUserToJoinProject(
-    data?.p_id,
+    data?.project.p_id,
     inputSearch,
   );
 
@@ -57,7 +57,7 @@ const AddMembers = () => {
     if (!selectUser || inputRole.length === 0 || !data) return;
     mutate(
       {
-        p_id: data?.p_id,
+        p_id: data?.project.p_id,
         position: inputRole,
         to_user_id: selectUser.user_id,
       },

@@ -33,15 +33,23 @@ export interface InboxInvite {
   create_at: Date;
 }
 
-export interface ProjectDetail {
-  p_id: number;
-  m_id: number;
-  describe: string;
-  project_name: string;
-  is_owner: boolean;
-  is_archive_project: boolean;
-  is_pin: boolean;
-  member_seeds: { avatar_seed: string; profile_url: string | null }[];
+export interface ProjectDetailAndCurrentMemberInfo {
+  member: {
+    m_id: number;
+    user_name: string;
+    avatar_seed: string;
+    profile_url: string | null;
+    is_owner: boolean;
+    is_archive_project: boolean;
+    is_pin: boolean;
+    position: string;
+  };
+  project: {
+    p_id: number;
+    project_name: string;
+    describe: string;
+    member_seeds: { avatar_seed: string; profile_url: string | null }[];
+  };
 }
 
 export interface ProjectArchive {
@@ -81,5 +89,18 @@ export interface ProjectInvitation {
   to_user_profile_url: string | null;
   position: string;
   status: "accepted" | "pending" | "declined";
+  create_at: Date;
+}
+
+export interface ProjectChats {
+  mc_id: number;
+  p_id: number;
+  m_id: number;
+  user_name: string;
+  avatar_seed: string;
+  profile_url: string | null;
+  position: string;
+  content: string;
+  type: "system" | "user";
   create_at: Date;
 }

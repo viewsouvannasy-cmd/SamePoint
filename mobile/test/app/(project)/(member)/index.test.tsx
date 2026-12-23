@@ -8,7 +8,10 @@ import {
   useGetProjectMembers,
   useSearchMembers,
 } from "@/api/project/member/member";
-import type { ProjectDetail, ProjectMembers } from "@/types/data";
+import type {
+  ProjectDetailAndCurrentMemberInfo,
+  ProjectMembers,
+} from "@/types/data";
 
 // ─── Mocks ───────────────────────────────────────────────────────────────────
 
@@ -64,15 +67,23 @@ const mockedUseCurrentMember = jest.mocked(useCurrentMember);
 const mockedUseGetProjectMembers = jest.mocked(useGetProjectMembers);
 const mockedUseSearchMembers = jest.mocked(useSearchMembers);
 
-const mockProjectMember: ProjectDetail = {
-  p_id: 25,
-  m_id: 10,
-  describe: "Team collaboration",
-  project_name: "SamePoint",
-  is_owner: true,
-  is_archive_project: false,
-  is_pin: false,
-  member_seeds: [],
+const mockProjectMember: ProjectDetailAndCurrentMemberInfo = {
+  member: {
+    m_id: 10,
+    user_name: "Alice",
+    avatar_seed: "seed-alice",
+    profile_url: null,
+    is_owner: true,
+    is_archive_project: false,
+    is_pin: false,
+    position: "Owner",
+  },
+  project: {
+    p_id: 25,
+    project_name: "SamePoint",
+    describe: "Team collaboration",
+    member_seeds: [],
+  },
 };
 
 const mockMembers: ProjectMembers[] = [

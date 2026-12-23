@@ -3,8 +3,16 @@ import {
   useWindowDimensions,
   Platform,
   ScrollViewProps,
+  ScrollView,
 } from "react-native";
-import { ComponentRef, useCallback, useEffect, useRef, useState } from "react";
+import {
+  ComponentRef,
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
 import {
   KeyboardChatScrollView,
   KeyboardStickyView,
@@ -22,53 +30,31 @@ import Animated, {
 import { MessageItem } from "@/components/app/project/[p_id]/index/MessageItem";
 import { ChatInput } from "@/components/app/project/[p_id]/index/ChatInput";
 
+// context
+import { useCurrentMember } from "@/context/useCurrentMember";
+
+// api
+import { useGetProjectChats } from "@/api/project/project";
+
+// type
+import type { ProjectChats } from "@/types/data";
+
 import { socket } from "@/app/_layout";
 
-export interface Chats {
-  mc_id: number;
-  m_id: number;
-  user_name: string;
-  content: string;
-  create_at: Date;
-}
-
-export const chats: Chats[] = [
-  // เมื่อวาน
-  {
-    mc_id: 9,
-    m_id: 47,
-    user_name: "John",
-    content: "Good morning! Who's driving?",
-    create_at: new Date("2026-12-20T09:15:00"),
-  },
-  {
-    mc_id: 10,
-    m_id: 48,
-    user_name: "Me",
-    content: "I can drive",
-    create_at: new Date("2026-12-20T09:17:00"),
-  },
-  {
-    mc_id: 11,
-    m_id: 49,
-    user_name: "Emma",
-    content: "Just booked the rooms!",
-    create_at: new Date("2026-12-20T14:00:00"),
-  },
-
-  // วันนี้
-  {
-    mc_id: 12,
-    m_id: 48,
-    user_name: "Me",
-    content: "What time should we leave tomorrow?",
-    create_at: new Date("2026-12-21T08:00:00"),
-  },
-];
 const Index = () => {
   const insets = useSafeAreaInsets();
 
-  const [reversedChats, setReversedChats] = useState([...chats].reverse());
+  const { data: currentMember } = useCurrentMember();
+
+  const { data } = useGetProjectChats(currentMember?.project.p_id);
+  const chatsData = data?.data;
+
+  const [localMessage, setLocalMessage] = useState<ProjectChats[]>();
+
+  const reversedChats: ProjectChats[] = useMemo(() => {
+    if (!Array.isArray(chatsData)) return [];
+    return [...chatsData, ...(localMessage ? localMessage : [])].reverse();
+  }, [chatsData, localMessage]);
 
   const contentHeight = useSharedValue(0);
   const layoutHeight = useSharedValue(0);
@@ -111,15 +97,20 @@ const Index = () => {
     Platform.OS === "ios" ? insets.bottom : containerBottom;
   // this it use to lift body chats up when keyboard is open
   const renderScrollComponent = useCallback(
-    (props: ScrollViewProps) => (
-      <KeyboardChatScrollView
-        {...props}
-        inverted
-        offset={keyboardOffset}
-        keyboardLiftBehavior="always"
-      />
-    ),
-    [keyboardOffset],
+    (props: ScrollViewProps) => {
+      if (reversedChats.length <= 5) return <ScrollView {...props} />;
+
+      return (
+        <KeyboardChatScrollView
+          {...props}
+          inverted
+          offset={keyboardOffset}
+          keyboardLiftBehavior="always"
+        />
+      );
+    },
+
+    [keyboardOffset, reversedChats],
   );
 
   useEffect(() => {
@@ -163,8 +154,8 @@ const Index = () => {
           renderItem={({ item, index }) => (
             <MessageItem
               item={item}
-              older={reversedChats[index + 1]}
-              newer={reversedChats[index - 1]}
+              older={reversedChats?.[index + 1]}
+              newer={reversedChats?.[index - 1]}
             />
           )}
         />
@@ -176,7 +167,7 @@ const Index = () => {
           opened: keyboardOffset,
         }}
       >
-        <ChatInput setReversedChats={setReversedChats} />
+        <ChatInput setLocalMessage={setLocalMessage} />
       </KeyboardStickyView>
     </View>
   );

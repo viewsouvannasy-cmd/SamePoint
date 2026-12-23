@@ -73,6 +73,25 @@ export const isUserGotInvite = async (inbox_id: number, user_id: number) => {
   return results;
 };
 
+export const checkUserHaveBeenMember = async (
+  p_id: number,
+  user_id: number,
+) => {
+  const [row] = (await read_sql`
+  SELECT 
+    m_id
+  FROM members 
+  WHERE user_id = ${user_id}
+    AND p_id = ${p_id}
+  `) as { m_id: number }[];
+
+  if (!row) {
+    return null;
+  }
+
+  return row;
+};
+
 export const updateInviteStatus = async (
   inbox_id: number,
   status: "accepted" | "declined",

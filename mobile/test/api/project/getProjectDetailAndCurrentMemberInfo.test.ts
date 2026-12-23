@@ -1,8 +1,9 @@
 import axios from "axios";
 
-import { getPorjectDetai } from "@/api/project/project-func";
+import { getProjectDetailAndCurrentMemberInfo } from "@/api/project/project-func";
 import { getAccessToken } from "@/store/token/accessToken";
 import { handleAccessTokenError } from "@/utils/handleError";
+import type { ResProjectDetailAndCurrentMemberInfo } from "@/types/response";
 
 // ─── Mocks ───────────────────────────────────────────────────────────────────
 
@@ -23,27 +24,34 @@ const mockedHandleAccessTokenError = jest.mocked(handleAccessTokenError);
 
 // ─── Fixtures ─────────────────────────────────────────────────────────────────
 
-const mockProjectDetail = {
+const mockProjectDetail: ResProjectDetailAndCurrentMemberInfo = {
   ok: true,
   msg: "Success",
   data: [
     {
-      p_id: 3,
-      m_id: 1,
-      project_name: "SamePoint",
-      describe: "Project detail",
-      user_id: 10,
-      profile_url: null,
-      is_owner: true,
-      is_archive_project: false,
-      avatar_seed: "seed123",
+      member: {
+        m_id: 1,
+        user_name: "Alice",
+        avatar_seed: "seed123",
+        profile_url: null,
+        is_owner: true,
+        is_archive_project: false,
+        is_pin: false,
+        position: "Owner",
+      },
+      project: {
+        p_id: 3,
+        project_name: "SamePoint",
+        describe: "Project detail",
+        member_seeds: [],
+      },
     },
   ],
 };
 
 // ─── Tests ────────────────────────────────────────────────────────────────────
 
-describe("getPorjectDetai", () => {
+describe("getProjectDetailAndCurrentMemberInfo", () => {
   beforeEach(() => {
     jest.clearAllMocks();
     mockedGetAccessToken.mockReturnValue("access-token");
@@ -51,7 +59,9 @@ describe("getPorjectDetai", () => {
   });
 
   it("calls GET /api/v1/project/:p_id/detail with Bearer token and returns data", async () => {
-    const result = await getPorjectDetai(false, { p_id: 3 });
+    const result = await getProjectDetailAndCurrentMemberInfo(false, {
+      p_id: 3,
+    });
 
     expect(mockedAxios.get).toHaveBeenCalledWith(
       "https://api.example.com/api/v1/project/3/detail",
@@ -70,7 +80,9 @@ describe("getPorjectDetai", () => {
       async (_err, _isRetry, retry) => await retry(),
     );
 
-    const result = await getPorjectDetai(false, { p_id: 3 });
+    const result = await getProjectDetailAndCurrentMemberInfo(false, {
+      p_id: 3,
+    });
 
     expect(mockedHandleAccessTokenError).toHaveBeenCalledWith(
       error,
@@ -86,7 +98,9 @@ describe("getPorjectDetai", () => {
     mockedAxios.get.mockRejectedValueOnce(error);
     mockedHandleAccessTokenError.mockRejectedValueOnce(error);
 
-    await expect(getPorjectDetai(true, { p_id: 3 })).rejects.toThrow("401");
+    await expect(
+      getProjectDetailAndCurrentMemberInfo(true, { p_id: 3 }),
+    ).rejects.toThrow("401");
 
     expect(mockedHandleAccessTokenError).toHaveBeenCalledWith(
       error,

@@ -54,7 +54,6 @@ import { getUserInfoSchema } from "../../validation/user-valid.js";
 
 // type
 import type { Request, Response, NextFunction } from "express";
-import { getUserName } from "../../utils/query/read.js";
 
 // create project
 const createProject = async (
@@ -78,17 +77,16 @@ const createProject = async (
     // create project
     const [newProject] = await writeNewProject(project_name, describe);
 
-    const [[firstMember], [userName]] = await Promise.all([
+    const [[firstMember]] = await Promise.all([
       // write user create project be the first member
       writeNewMember(newProject.p_id, user_id, "admin", true),
-      getUserName(user_id),
     ]);
 
     // write the system messsage that was user just create the project
     await writeNewMessage(
       newProject.p_id,
       firstMember.m_id,
-      `${userName.user_name} was create the ${project_name} project`,
+      `created ${project_name}`,
       "system",
     );
 
@@ -394,7 +392,7 @@ const searchProject = async (
 
 // ============ project detail ============= //
 
-const getProjectDetailData = async (
+const getCurrentMemberAndProjectDetail = async (
   req: Request,
   res: Response,
   next: NextFunction,
@@ -756,7 +754,7 @@ export {
   switchArchiveProject,
   searchProject,
   sendInvitation,
-  getProjectDetailData,
+  getCurrentMemberAndProjectDetail,
   getProjectInvites,
   searchUserToJoinPorject,
   cancelInvitation,

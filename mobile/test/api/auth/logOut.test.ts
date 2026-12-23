@@ -55,7 +55,7 @@ describe("logOut", () => {
       },
     );
     expect(mockedDeleteItemAsync).toHaveBeenCalledWith("refreshToken");
-    expect(resolvedSocket.close).toHaveBeenCalledTimes(1);
+    expect(resolvedSocket?.close).toHaveBeenCalledTimes(1);
     expect(mockedDismissAll).toHaveBeenCalledTimes(1);
     expect(mockedReplace).toHaveBeenCalledWith("/(auth)/signin");
   });
@@ -67,7 +67,7 @@ describe("logOut", () => {
     const resolvedSocket = await socket;
 
     expect(mockedDeleteItemAsync).toHaveBeenCalledWith("refreshToken");
-    expect(resolvedSocket.close).toHaveBeenCalledTimes(1);
+    expect(resolvedSocket?.close).toHaveBeenCalledTimes(1);
     expect(mockedDismissAll).toHaveBeenCalledTimes(1);
     expect(mockedReplace).toHaveBeenCalledWith("/(auth)/signin");
   });
@@ -80,7 +80,7 @@ describe("logOut", () => {
 
     expect(mockedAxios.get).not.toHaveBeenCalled();
     expect(mockedDeleteItemAsync).toHaveBeenCalledWith("refreshToken");
-    expect(resolvedSocket.close).toHaveBeenCalledTimes(1);
+    expect(resolvedSocket?.close).toHaveBeenCalledTimes(1);
     expect(mockedDismissAll).toHaveBeenCalledTimes(1);
     expect(mockedReplace).toHaveBeenCalledWith("/(auth)/signin");
   });

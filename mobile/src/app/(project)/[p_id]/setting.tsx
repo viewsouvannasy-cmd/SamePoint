@@ -79,12 +79,12 @@ const Setting = () => {
                     Pin project
                   </Text>
                   <Text className="text-foreground-secondary text-sm">
-                    {data?.is_pin ? "Pinned" : "Not pinned"}
+                    {data?.member.is_pin ? "Pinned" : "Not pinned"}
                   </Text>
                 </View>
               </View>
               <Text className="text-foreground-secondary text-[13.5px]">
-                {data?.is_pin ? "On" : "Off"}
+                {data?.member.is_pin ? "On" : "Off"}
               </Text>
             </Pressable>
           </View>
@@ -112,7 +112,7 @@ const Setting = () => {
                     Members & roles
                   </Text>
                   <Text className="text-foreground-secondary text-sm">
-                    {data?.member_seeds.length} members
+                    {data?.project.member_seeds.length} members
                   </Text>
                 </View>
               </View>
@@ -157,10 +157,12 @@ const Setting = () => {
 
             <Pressable
               onPress={() => {
-                if (!data?.is_owner) return;
+                if (!data?.member.is_owner) return;
                 router.push("/(project)/add-members");
               }}
-              className={`bg-background-secondary-muted flex-row items-center justify-between px-4 py-3 ${data?.is_owner ? "active:bg-border" : ""} ${data?.is_owner ? "opacity-100" : "opacity-35"} `}
+              className={`bg-background-secondary-muted flex-row items-center justify-between px-4 py-3 ${
+                data?.member.is_owner ? "active:bg-border" : ""
+              } ${data?.member.is_owner ? "opacity-100" : "opacity-35"} `}
             >
               <View className="flex-row items-center gap-3">
                 <View className="flex h-6 w-6 items-center justify-center">
@@ -201,7 +203,7 @@ const Setting = () => {
             >
               <View className="flex-row items-center gap-3">
                 <View className="flex h-6 w-6 items-center justify-center">
-                  {data?.is_archive_project ? (
+                  {data?.member.is_archive_project ? (
                     <Icon
                       name="restore"
                       size={20}
@@ -217,10 +219,11 @@ const Setting = () => {
                 </View>
                 <View>
                   <Text className="text-foreground text-lg font-medium">
-                    {data?.is_archive_project ? "Unarchive" : "Archive"} project
+                    {data?.member.is_archive_project ? "Unarchive" : "Archive"}{" "}
+                    project
                   </Text>
                   <Text className="text-foreground-secondary text-sm">
-                    {data?.is_archive_project
+                    {data?.member.is_archive_project
                       ? "Show it in your project list again"
                       : "Hide it, keep all data"}
                   </Text>
@@ -233,7 +236,7 @@ const Setting = () => {
             >
               <View className="flex-row items-center gap-3">
                 <View className="flex h-6 w-6 items-center justify-center">
-                  {data?.is_owner ? (
+                  {data?.member.is_owner ? (
                     <Icon
                       name="trash"
                       size={21}
@@ -249,10 +252,10 @@ const Setting = () => {
                 </View>
                 <View>
                   <Text className="text-error text-lg font-medium">
-                    {data?.is_owner ? "Delete project" : "Leave project"}
+                    {data?.member.is_owner ? "Delete project" : "Leave project"}
                   </Text>
                   <Text className="text-foreground-secondary text-sm">
-                    {data?.is_owner
+                    {data?.member.is_owner
                       ? "This is for admin"
                       : "You will lose to access chat and tasks"}
                   </Text>

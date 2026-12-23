@@ -47,17 +47,20 @@ export interface InboxInvite {
   creaet_at: Date;
 }
 
-export interface ProjectDetail {
+export interface ProjectDetailAndCurrentMember {
   p_id: number;
   m_id: number;
   project_name: string;
   describe: string;
   user_id: number;
+  user_name: string;
   profile_url: string | null;
+  avatar_seed: string;
+  position: string;
   is_owner: boolean;
   is_archive_project: boolean;
   is_pin: boolean;
-  avatar_seed: string;
+  left_at: Date | null;
 }
 
 export interface ProjectMembers {

@@ -11,20 +11,19 @@ import { useCurrentMember } from "@/context/useCurrentMember";
 
 // utils
 import { formatDayLabel, isSameGroup } from "@/utils/calculate";
-
-import { Chats } from "@/app/(project)/[p_id]";
+import { ProjectChats } from "@/types/data";
 
 interface MessageItemProps {
-  item: Chats;
-  older: Chats;
-  newer: Chats;
+  item: ProjectChats;
+  older: ProjectChats | undefined;
+  newer: ProjectChats | undefined;
 }
 
 export function MessageItem({ item, older, newer }: MessageItemProps) {
   const { data } = useCurrentMember();
 
   const [isNewMessage] = useState(
-    () => Date.now() - item.create_at.getTime() < 1000,
+    () => Date.now() - new Date(item.create_at).getTime() < 1000,
   );
 
   // New day = no older message, or the older message is from a different day
@@ -43,7 +42,7 @@ export function MessageItem({ item, older, newer }: MessageItemProps) {
     .easing(Easing.out(Easing.cubic))
     .withInitialValues({ opacity: 0, transform: [{ translateY: 12 }] });
 
-  const isCurrentMember = item.m_id === data?.m_id;
+  const isCurrentMember = item.m_id === data?.member.m_id;
   const marginTop = isNewDay ? 0 : isFirstInGroup ? 16 : 4;
 
   return (
@@ -72,7 +71,23 @@ export function MessageItem({ item, older, newer }: MessageItemProps) {
         </View>
       )}
 
-      {!isCurrentMember ? (
+      {item.type === "system" ? (
+        <View className="items-center" style={{ marginTop: marginTop }}>
+          <View className="bg-background-muted max-w-[80%] flex-row items-center gap-2 rounded-2xl py-1 pr-3 pl-1">
+            <View className="bg-background-secondary size-[20px] rounded-full">
+              <UserProfile
+                avatar_seed={item.avatar_seed}
+                url={item.profile_url}
+                size={20}
+                ring={false}
+              />
+            </View>
+            <Text className="text-foreground-secondary shrink text-sm font-medium">
+              {item.user_name} {item.content}
+            </Text>
+          </View>
+        </View>
+      ) : !isCurrentMember ? (
         <View
           className="flex-row items-end gap-3"
           style={{ marginTop: marginTop }}

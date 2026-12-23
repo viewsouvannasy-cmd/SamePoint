@@ -7,7 +7,7 @@ import { useEffect } from "react";
 import { useCurrentMember } from "@/context/useCurrentMember";
 
 // api
-import { useGetPorjectDetailPartHeader } from "@/api/project/project";
+import { useGetProjectDetailAndCurrentMemberInfo } from "@/api/project/project";
 
 import { socket } from "@/app/_layout";
 
@@ -19,7 +19,7 @@ export default function Layout() {
 
   const { p_id } = useLocalSearchParams();
 
-  const { data } = useGetPorjectDetailPartHeader(Number(p_id));
+  const { data } = useGetProjectDetailAndCurrentMemberInfo(Number(p_id));
 
   const { setCurrentProjectData } = useCurrentMember();
 
@@ -48,7 +48,7 @@ export default function Layout() {
     };
 
     const joinRoom = () =>
-      send({ type: "join-room", roomId: `p_id:${data.data[0].p_id}` });
+      send({ type: "join-room", roomId: `p_id:${data.data[0].project.p_id}` });
 
     // send join room message to socket when it ready
     // if not wait until it connect and send join room again
@@ -59,7 +59,10 @@ export default function Layout() {
     }
 
     return () => {
-      send({ type: "leave-room", roomId: `p_id:${data.data[0].p_id}` });
+      send({
+        type: "leave-room",
+        roomId: `p_id:${data.data[0].project.member_seeds}`,
+      });
       socket?.removeEventListener("open", joinRoom);
     };
   }, [data]);
