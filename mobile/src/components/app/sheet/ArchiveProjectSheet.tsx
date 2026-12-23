@@ -40,8 +40,8 @@ export function ArchiveProjectSheet({ sheetRef }: RemoveMemberSheetProps) {
 
     mutate(
       {
-        p_id: data.p_id,
-        archive: data.is_archive_project,
+        p_id: data.project.p_id,
+        archive: data.member.is_archive_project,
       },
       {
         onSuccess: () => {
@@ -86,14 +86,14 @@ export function ArchiveProjectSheet({ sheetRef }: RemoveMemberSheetProps) {
         className="bg-background gap-4 px-5"
       >
         <Text className="text-foreground text-[24px] font-semibold">
-          {data?.is_archive_project ? "Unarchive" : "Archive"}{" "}
+          {data?.member.is_archive_project ? "Unarchive" : "Archive"}{" "}
           <Text className="italic">&quot;</Text>
-          {data?.project_name}
+          {data?.project.project_name}
           <Text className="italic">&quot;</Text> ?
         </Text>
         <Text className="text-foreground-secondary text-lg">
           <Text className="text-foreground-secondary text-lg">
-            {data?.is_archive_project
+            {data?.member.is_archive_project
               ? "This project will be moved back to your project list."
               : "This project will be hidden from your project list. You can find it in your archive and restore it anytime."}
           </Text>
@@ -105,7 +105,7 @@ export function ArchiveProjectSheet({ sheetRef }: RemoveMemberSheetProps) {
           >
             {!isPending ? (
               <>
-                {data?.is_archive_project ? (
+                {data?.member.is_archive_project ? (
                   <Icon
                     name="restore"
                     size={19}
@@ -122,7 +122,7 @@ export function ArchiveProjectSheet({ sheetRef }: RemoveMemberSheetProps) {
                 )}
 
                 <Text className="text-foreground-inverse text-[18px] font-semibold">
-                  {data?.is_archive_project ? "Unarchive" : "Archive"}
+                  {data?.member.is_archive_project ? "Unarchive" : "Archive"}
                 </Text>
               </>
             ) : (

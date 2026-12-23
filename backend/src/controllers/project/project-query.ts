@@ -64,12 +64,14 @@ export const readProjectList = async (user_id: number) => {
     p.p_id,
     p.project_name,
     p.describe,
-    m.is_pin
+    m.is_pin,
+    m.left_at
   FROM projects AS p
   INNER JOIN members AS m
     ON p.p_id = m.p_id
   WHERE m.user_id = ${user_id}
     AND m.is_archive_project = ${false}
+    AND m.left_at IS NULL
   ORDER BY m.is_pin DESC, p.update_at DESC
   LIMIT 5;
     `) as ProjectData[];
@@ -92,7 +94,8 @@ export const readProjectListMore = async (user_id: number, start: number) => {
           INNER JOIN members AS m
             ON p.p_id = m.p_id
           WHERE m.user_id = ${user_id}
-            AND m.is_archive_project = ${false}
+            AND m.is_archive_project = ${false} 
+            AND m.left_at IS NULL
           ORDER BY m.is_pin DESC, p.update_at DESC
           )
       WHERE rn BETWEEN ${start} AND ${start + 4}
@@ -264,7 +267,8 @@ export const readProjectDetail = async (p_id: number) => {
     m.position,
     m.is_owner,
     m.is_archive_project,
-    m.is_pin
+    m.is_pin,
+    m.left_at
   FROM projects AS p
   INNER JOIN members AS m
     ON p.p_id = m.p_id 
@@ -287,7 +291,8 @@ export const readUserToJoinProject = async (p_id: number, search: string) => {
                     SELECT 
                       user_id 
                     FROM members 
-                    WHERE p_id = ${p_id}
+                    WHERE p_id = ${p_id} 
+                      AND left_at IS NULL
                   )
         
   `) as {
@@ -391,5 +396,6 @@ export const readProjectChats = async (p_id: number) => {
     INNER JOIN users AS u 
       ON m.user_id = u.user_id
     WHERE mc.p_id = ${p_id}
+    ORDER BY mc.mc_id ASC
     `) as ProjectChats[];
 };

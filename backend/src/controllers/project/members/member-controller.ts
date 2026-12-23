@@ -3,11 +3,10 @@ import { isUserMember } from "../../../utils/query/checkValid.js";
 import {
   readProjectMembers,
   removeInvite,
-  removeMember,
   readSearchMembers,
   readMemberDetail,
   updateMemberPosition,
-  removeAllMemberTasks,
+  memberLeaveProject,
 } from "./member-query.js";
 import { isProjectOwner } from "../../../utils/query/checkOwner.js";
 
@@ -21,6 +20,7 @@ import {
 
 // type
 import type { Request, Response, NextFunction } from "express";
+import { writeNewMessage } from "../../../utils/query/insert.js";
 
 const getProjectMembers = async (
   req: Request,
@@ -128,10 +128,10 @@ const leaveProject = async (
     }
 
     await Promise.all([
-      // remove member from the project
-      removeMember(isMember.m_id),
+      memberLeaveProject(isMember.m_id),
       // remove invite that user get from the project
       removeInvite(p_id, user_id),
+      writeNewMessage(p_id, isMember.m_id, `exited the project`, "system"),
     ]);
 
     res.status(202).json({ ok: true, msg: "Leave project success", data: [] });
@@ -252,19 +252,17 @@ const deleteMember = async (
       });
     }
 
-    const [[{ member_user_id }], _] = await Promise.all([
-      removeMember(m_id),
-      removeAllMemberTasks(m_id),
-    ]);
+    const [{ member_user_id }] = await memberLeaveProject(m_id);
 
     // protect neonError
     if (member_user_id === Infinity) {
-      res
-        .status(200)
-        .json({ ok: true, msg: "Remove member success", data: [] });
+      res.status(401).json({ ok: true, msg: "Member not found", data: [] });
     }
 
-    await removeInvite(p_id, member_user_id);
+    await Promise.all([
+      removeInvite(p_id, member_user_id),
+      writeNewMessage(p_id, m_id, `was exited the project`, "system"),
+    ]);
 
     res.status(200).json({ ok: true, msg: "Remove member success", data: [] });
   } catch (error) {

@@ -60,6 +60,7 @@ export interface ProjectDetailAndCurrentMember {
   is_owner: boolean;
   is_archive_project: boolean;
   is_pin: boolean;
+  left_at: Date | null;
 }
 
 export interface ProjectMembers {

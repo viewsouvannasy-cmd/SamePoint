@@ -53,8 +53,8 @@ export function PinProjectSheet({ sheetRef }: RemoveMemberSheetProps) {
 
     mutate(
       {
-        p_id: data.p_id,
-        current_pin_status: data.is_pin,
+        p_id: data.project.p_id,
+        current_pin_status: data.member.is_pin,
       },
       { onSuccess: () => closeSheet() },
     );
@@ -81,14 +81,14 @@ export function PinProjectSheet({ sheetRef }: RemoveMemberSheetProps) {
         className="bg-background gap-4 px-5"
       >
         <Text className="text-foreground text-[24px] font-semibold">
-          {data?.is_pin ? "Unpin" : "Pin"}{" "}
+          {data?.member.is_pin ? "Unpin" : "Pin"}{" "}
           <Text className="italic">&quot;</Text>
-          {data?.project_name}
+          {data?.project.project_name}
           <Text className="italic">&quot;</Text> ?
         </Text>
         <Text className="text-foreground-secondary text-lg">
           <Text className="text-foreground-secondary text-lg">
-            {data?.is_pin
+            {data?.member.is_pin
               ? "This project will move back to its usnal place in your project list."
               : "This project will stay at the top of your project list. Only you will see this."}
           </Text>
@@ -104,7 +104,7 @@ export function PinProjectSheet({ sheetRef }: RemoveMemberSheetProps) {
             {!isPending ? (
               <>
                 <View className="mt-0.5">
-                  {data?.is_pin ? (
+                  {data?.member.is_pin ? (
                     <Icon
                       name="unpin"
                       size={19}
@@ -122,7 +122,7 @@ export function PinProjectSheet({ sheetRef }: RemoveMemberSheetProps) {
                 </View>
 
                 <Text className="text-foreground-inverse text-[18px] font-semibold">
-                  {data?.is_pin ? "Unpin project" : "Pin project"}
+                  {data?.member.is_pin ? "Unpin project" : "Pin project"}
                 </Text>
               </>
             ) : (

@@ -101,6 +101,6 @@ export interface ProjectChats {
   profile_url: string | null;
   position: string;
   content: string;
-  type: "syetem" | "user";
+  type: "system" | "user";
   create_at: Date;
 }

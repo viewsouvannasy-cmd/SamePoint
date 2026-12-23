@@ -157,10 +157,12 @@ export function formatProjectDetail(
       };
     }
 
-    results?.project?.member_seeds.push({
-      avatar_seed: item.avatar_seed,
-      profile_url: item.profile_url,
-    });
+    if (item.left_at === null) {
+      results?.project?.member_seeds.push({
+        avatar_seed: item.avatar_seed,
+        profile_url: item.profile_url,
+      });
+    }
   });
 
   return results;

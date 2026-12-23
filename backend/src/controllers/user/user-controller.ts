@@ -1,5 +1,6 @@
 // query
 import {
+  checkUserHaveBeenMember,
   getInviteData,
   getUserData,
   isUserGotInvite,
@@ -8,7 +9,7 @@ import {
   updateUserName,
   updateUserProfileUrl,
 } from "./user-query.js";
-import { writeNewMember } from "../../utils/query/insert.js";
+import { writeNewMember, writeNewMessage } from "../../utils/query/insert.js";
 
 // validation
 import {
@@ -27,6 +28,7 @@ import {
 
 // types
 import type { Request, Response, NextFunction } from "express";
+import { memberReturnToProject } from "../project/members/member-query.js";
 
 const getUserProfile = async (
   req: Request,
@@ -173,12 +175,34 @@ const acceptInvite = async (
         .json({ ok: false, msg: "Invalid invitation", data: [] });
     }
 
-    // update invite status be accepted
-    // and add user to be member in the project
-    await Promise.all([
-      updateInviteStatus(inbox_id, "accepted"),
-      writeNewMember(isGotInvite.p_id, user_id, position, false),
-    ]);
+    // check user have been member before
+    const isHaveBeenMember = await checkUserHaveBeenMember(
+      isGotInvite.p_id,
+      user_id,
+    );
+    if (isHaveBeenMember) {
+      await memberReturnToProject(isHaveBeenMember.m_id);
+      await writeNewMessage(
+        isGotInvite.p_id,
+        isHaveBeenMember.m_id,
+        `returned to the project as ${position}`,
+        "system",
+      );
+    } else {
+      // update invite status be accepted
+      // and add user to be member in the project
+      const [_, [newMember]] = await Promise.all([
+        updateInviteStatus(inbox_id, "accepted"),
+        writeNewMember(isGotInvite.p_id, user_id, position, false),
+      ]);
+
+      await writeNewMessage(
+        isGotInvite.p_id,
+        newMember.m_id,
+        `joined project as ${position}`,
+        "system",
+      );
+    }
 
     res.status(201).json({ ok: true, msg: "accept invited success", data: [] });
   } catch (error) {
