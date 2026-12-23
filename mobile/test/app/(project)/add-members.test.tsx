@@ -9,7 +9,10 @@ import {
   useSearchUserToJoinProject,
   useSendInvitation,
 } from "@/api/project/project";
-import type { ProjectDetail, SearchUser } from "@/types/data";
+import type {
+  ProjectDetailAndCurrentMemberInfo,
+  SearchUser,
+} from "@/types/data";
 
 // ─── Mocks ───────────────────────────────────────────────────────────────────
 
@@ -94,15 +97,23 @@ const mockedUseSearchUserToJoinProject = jest.mocked(
 );
 const mockedUseSendInvitation = jest.mocked(useSendInvitation);
 
-const mockProjectMember: ProjectDetail = {
-  p_id: 25,
-  m_id: 10,
-  describe: "Team collaboration",
-  project_name: "SamePoint",
-  is_owner: true,
-  is_archive_project: false,
-  is_pin: false,
-  member_seeds: [],
+const mockProjectMember: ProjectDetailAndCurrentMemberInfo = {
+  member: {
+    m_id: 10,
+    user_name: "Alice",
+    avatar_seed: "seed-alice",
+    profile_url: null,
+    is_owner: true,
+    is_archive_project: false,
+    is_pin: false,
+    position: "Owner",
+  },
+  project: {
+    p_id: 25,
+    project_name: "SamePoint",
+    describe: "Team collaboration",
+    member_seeds: [],
+  },
 };
 
 const mockUsers: SearchUser[] = [

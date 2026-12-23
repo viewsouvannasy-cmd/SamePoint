@@ -11,7 +11,10 @@ import {
   useDeleteMember,
   useGetMemberDetail,
 } from "@/api/project/member/member";
-import type { MemberDetail, ProjectDetail } from "@/types/data";
+import type {
+  MemberDetail,
+  ProjectDetailAndCurrentMemberInfo,
+} from "@/types/data";
 
 // ─── Mocks ───────────────────────────────────────────────────────────────────
 
@@ -91,15 +94,23 @@ const mockedUseGetMemberDetail = jest.mocked(useGetMemberDetail);
 const mockedUseChangeMemberPosition = jest.mocked(useChangeMemberPosition);
 const mockedUseDeleteMember = jest.mocked(useDeleteMember);
 
-const mockOwnerMember: ProjectDetail = {
-  p_id: 25,
-  m_id: 10,
-  describe: "Team collaboration",
-  project_name: "SamePoint",
-  is_owner: true,
-  is_archive_project: false,
-  is_pin: false,
-  member_seeds: [],
+const mockOwnerMember: ProjectDetailAndCurrentMemberInfo = {
+  member: {
+    m_id: 10,
+    user_name: "Alice",
+    avatar_seed: "seed-alice",
+    profile_url: null,
+    is_owner: true,
+    is_archive_project: false,
+    is_pin: false,
+    position: "Owner",
+  },
+  project: {
+    p_id: 25,
+    project_name: "SamePoint",
+    describe: "Team collaboration",
+    member_seeds: [],
+  },
 };
 
 const mockTargetMember: MemberDetail = {
@@ -190,7 +201,10 @@ describe("Member", () => {
 
   it("renders read-only role input and hides edit/remove actions when current user is not owner", async () => {
     mockedUseCurrentMember.mockReturnValue({
-      data: { ...mockOwnerMember, is_owner: false },
+      data: {
+        ...mockOwnerMember,
+        member: { ...mockOwnerMember.member, is_owner: false },
+      },
     } as never);
 
     const { getByDisplayValue, queryByTestId, queryByText } = await render(
