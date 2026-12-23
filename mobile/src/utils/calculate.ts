@@ -1,7 +1,8 @@
-import { Chats } from "@/app/(project)/[p_id]";
 import dayjs, { type ConfigType } from "dayjs";
 import isToday from "dayjs/plugin/isToday";
 import isYesterday from "dayjs/plugin/isYesterday";
+
+import type { ProjectChats } from "@/types/data";
 
 dayjs.extend(isToday);
 dayjs.extend(isYesterday);
@@ -71,9 +72,18 @@ export function formatInviteTime(
   return d.toLocaleDateString([], options);
 }
 
-export function isSameGroup(older: Chats, newer: Chats) {
+export function isSameGroup(older: ProjectChats, newer: ProjectChats) {
   return (
     older.m_id === newer.m_id &&
+    dayjs(newer.create_at).isSame(older.create_at, "day") &&
+    dayjs(newer.create_at).diff(older.create_at, "minute") < 30
+  );
+}
+
+export function isSameSystemMessage(older: ProjectChats, newer: ProjectChats) {
+  return (
+    older.type === "system" &&
+    newer.type === "system" &&
     dayjs(newer.create_at).isSame(older.create_at, "day") &&
     dayjs(newer.create_at).diff(older.create_at, "minute") < 30
   );
