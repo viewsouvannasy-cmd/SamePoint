@@ -10,7 +10,11 @@ import { UserProfile } from "@/components/avatar/UserProfile";
 import { useCurrentMember } from "@/context/useCurrentMember";
 
 // utils
-import { formatDayLabel, isSameGroup } from "@/utils/calculate";
+import {
+  formatDayLabel,
+  isSameGroup,
+  isSameSystemMessage,
+} from "@/utils/calculate";
 import { ProjectChats } from "@/types/data";
 
 interface MessageItemProps {
@@ -33,6 +37,8 @@ export function MessageItem({ item, older, newer }: MessageItemProps) {
   const isFirstInGroup = !older || !isSameGroup(older, item);
   const isLastInGroup = !newer || !isSameGroup(item, newer);
 
+  const isPrevSameSystem = !!older && isSameSystemMessage(older, item);
+
   const isTimeGap =
     !isNewDay &&
     !!older &&
@@ -44,6 +50,7 @@ export function MessageItem({ item, older, newer }: MessageItemProps) {
 
   const isCurrentMember = item.m_id === data?.member.m_id;
   const marginTop = isNewDay ? 0 : isFirstInGroup ? 16 : 4;
+  const systemMarginTop = isNewDay || isTimeGap ? 0 : isPrevSameSystem ? 4 : 16;
 
   return (
     <Animated.View entering={isNewMessage ? entering : undefined}>
@@ -72,7 +79,10 @@ export function MessageItem({ item, older, newer }: MessageItemProps) {
       )}
 
       {item.type === "system" ? (
-        <View className="items-center" style={{ marginTop: marginTop }}>
+        <View
+          className="items-center"
+          style={{ marginTop: isNewDay ? 0 : systemMarginTop ? 4 : 16 }}
+        >
           <View className="bg-background-muted max-w-[80%] flex-row items-center gap-2 rounded-2xl py-1 pr-3 pl-1">
             <View className="bg-background-secondary size-[20px] rounded-full">
               <UserProfile
