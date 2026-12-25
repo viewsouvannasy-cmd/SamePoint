@@ -37,6 +37,7 @@ const connectWebSocket = async (isRetry = false): Promise<WebSocket> => {
     // Connection closed
     socket.addEventListener("close", (event) => {
       console.log("Disconnected", event.code, event.reason);
+      connectWebSocket(false);
     });
 
     return socket;

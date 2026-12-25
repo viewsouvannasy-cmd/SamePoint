@@ -4,6 +4,8 @@ import {
   Platform,
   ScrollViewProps,
   ScrollView,
+  Text,
+  useColorScheme,
 } from "react-native";
 import {
   ComponentRef,
@@ -29,6 +31,7 @@ import Animated, {
 // components
 import { MessageItem } from "@/components/app/project/[p_id]/index/MessageItem";
 import { ChatInput } from "@/components/app/project/[p_id]/index/ChatInput";
+import { UserProfile } from "@/components/avatar/UserProfile";
 
 // context
 import { useCurrentMember } from "@/context/useCurrentMember";
@@ -38,23 +41,30 @@ import { useGetProjectChats } from "@/api/project/project";
 
 // type
 import type { ProjectChats } from "@/types/data";
+import type { SocketEvent, TypingMessage } from "@/types/response";
 
 import { socket } from "@/app/_layout";
+import LoadingDots from "@/components/load-state/LoadingDots";
 
 const Index = () => {
   const insets = useSafeAreaInsets();
+  const isDark = useColorScheme() === "dark";
+
+  const [typingMemebrs, setTypingMemebrs] =
+    useState<Record<string, TypingMessage>>();
+  const timersRef = useRef(new Map<string, ReturnType<typeof setTimeout>>());
 
   const { data: currentMember } = useCurrentMember();
 
   const { data } = useGetProjectChats(currentMember?.project.p_id);
   const chatsData = data?.data;
 
-  const [localMessage, setLocalMessage] = useState<ProjectChats[]>();
+  const [localChats, setLocalChats] = useState<ProjectChats[]>();
 
   const reversedChats: ProjectChats[] = useMemo(() => {
     if (!Array.isArray(chatsData)) return [];
-    return [...chatsData, ...(localMessage ? localMessage : [])].reverse();
-  }, [chatsData, localMessage]);
+    return [...chatsData, ...(localChats ? localChats : [])].reverse();
+  }, [chatsData, localChats]);
 
   const contentHeight = useSharedValue(0);
   const layoutHeight = useSharedValue(0);
@@ -113,15 +123,61 @@ const Index = () => {
     [keyboardOffset, reversedChats],
   );
 
+  function removeTyping(memberId: string) {
+    clearTimeout(timersRef.current.get(memberId));
+    timersRef.current.delete(memberId);
+    setTypingMemebrs((prev) => {
+      const next = { ...prev };
+      delete next[memberId];
+      return next;
+    });
+  }
+
   useEffect(() => {
     if (!socket) return;
     const handleMessage = (event: MessageEvent) => {
-      console.log(event.data);
+      const message = JSON.parse(event.data) as SocketEvent;
+
+      if (message.data.m_id === currentMember?.member.m_id) {
+        return;
+      }
+
+      if (message.type === "message") {
+        const data = message.data as ProjectChats;
+        setLocalChats((prev) => [...(prev ?? []), data]);
+        return;
+      }
+
+      const memberId = String(message.data.m_id);
+      if (message.type === "typing") {
+        setTypingMemebrs((prev) => ({
+          ...prev,
+          [memberId]: message.data,
+        }));
+        clearTimeout(timersRef.current.get(memberId));
+        timersRef.current.set(
+          memberId,
+          setTimeout(() => removeTyping(memberId), 50000),
+        );
+      }
+
+      if (message.type === "stop_typing") {
+        return;
+      }
     };
 
     socket.addEventListener("message", handleMessage);
 
     return () => socket?.removeEventListener("message", handleMessage);
+  }, [currentMember]);
+
+  useEffect(() => {
+    const activeTimers = timersRef.current;
+
+    return () => {
+      activeTimers.forEach(clearTimeout);
+      activeTimers.clear();
+    };
   }, []);
 
   return (
@@ -158,6 +214,39 @@ const Index = () => {
               newer={reversedChats?.[index - 1]}
             />
           )}
+          ListHeaderComponent={
+            typingMemebrs && Object.values(typingMemebrs).length > 0 ? (
+              <View className="mt-4 gap-2">
+                {Object.values(typingMemebrs).map((item, index) => {
+                  return (
+                    <View key={index} className="flex-row items-end gap-3">
+                      <View className="h-[28px] w-[28px]">
+                        <UserProfile
+                          avatar_seed={item.avatar_seed}
+                          url={item.profile_url}
+                          size={28}
+                          ring={false}
+                        />
+                      </View>
+                      <View className="max-w-[80%] gap-1">
+                        <Text className="text-foreground-secondary text-sm font-medium">
+                          {item.user_name} &#8226; {item.position}
+                        </Text>
+                        <View className="bg-background-muted self-start rounded-t-2xl rounded-br-2xl rounded-bl-md px-3.5 py-3">
+                          <LoadingDots
+                            size={5}
+                            color={isDark ? "#b5b5b5" : "#525252"}
+                          />
+                        </View>
+                      </View>
+                    </View>
+                  );
+                })}
+              </View>
+            ) : (
+              <></>
+            )
+          }
         />
       </View>
 
@@ -167,7 +256,7 @@ const Index = () => {
           opened: keyboardOffset,
         }}
       >
-        <ChatInput setLocalMessage={setLocalMessage} />
+        <ChatInput setLocalChats={setLocalChats} />
       </KeyboardStickyView>
     </View>
   );

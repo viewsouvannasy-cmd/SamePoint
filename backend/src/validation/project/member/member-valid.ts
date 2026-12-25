@@ -20,3 +20,7 @@ export const changeMemberPositionSchema = memberDetailCommonSchema.extend({
     .min(1, "New position is required")
     .max(100, "New position must be 100 characters or less"),
 });
+
+export const sendMessageSchema = memberDetailCommonSchema.extend({
+  content: z.string({ error: "Plase provide some content" }).trim().min(1),
+});

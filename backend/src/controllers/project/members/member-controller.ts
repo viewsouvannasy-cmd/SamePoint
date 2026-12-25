@@ -9,6 +9,7 @@ import {
   memberLeaveProject,
 } from "./member-query.js";
 import { isProjectOwner } from "../../../utils/query/checkOwner.js";
+import { writeNewMessage } from "../../../utils/query/insert.js";
 
 // validation
 import { projectDetailCommonSchema } from "../../../validation/project/project-valid.js";
@@ -16,11 +17,14 @@ import {
   changeMemberPositionSchema,
   memberDetailCommonSchema,
   searchProjectMembersSchema,
+  sendMessageSchema,
 } from "../../../validation/project/member/member-valid.js";
+
+// ws
+import { broadcastToRoom } from "../../../ws/ws-server.js";
 
 // type
 import type { Request, Response, NextFunction } from "express";
-import { writeNewMessage } from "../../../utils/query/insert.js";
 
 const getProjectMembers = async (
   req: Request,
@@ -270,6 +274,58 @@ const deleteMember = async (
   }
 };
 
+const sendMessage = async (req: Request, res: Response, next: NextFunction) => {
+  try {
+    const params = req.params;
+    const parse = sendMessageSchema.safeParse({
+      ...req.body,
+      p_id: Number(params.p_id),
+      m_id: Number(params.m_id),
+    });
+
+    if (!parse.success) {
+      return res
+        .status(400)
+        .json({ ok: false, msg: parse.error.issues[0].message, data: [] });
+    }
+
+    const { user_id, p_id, m_id, content } = parse.data;
+
+    // check user_id is member of the project
+    const isMember = await isUserMember(p_id, user_id);
+    if (!isMember || isMember.m_id !== m_id) {
+      return res
+        .status(401)
+        .json({ ok: false, msg: "Invalid member", data: [] });
+    }
+
+    const [[member]] = await Promise.all([
+      readMemberDetail(m_id),
+      // writeNewMessage(p_id, m_id, content, "user"),
+    ]);
+
+    broadcastToRoom(`p_id:${p_id}`, {
+      type: "message",
+      data: {
+        mc_id: Date.now(),
+        p_id: p_id,
+        m_id: m_id,
+        user_name: member.user_name,
+        avatar_seed: member.avatar_seed,
+        profile_url: member.profile_url,
+        position: member.position,
+        content: content,
+        type: "user",
+        create_at: new Date(),
+      },
+    });
+
+    res.status(201).json({ ok: true, msg: "Send message success", data: [] });
+  } catch (error) {
+    next(error);
+  }
+};
+
 export {
   getProjectMembers,
   leaveProject,
@@ -277,4 +333,5 @@ export {
   getMemberDetail,
   changeMemberPosition,
   deleteMember,
+  sendMessage,
 };
