@@ -13,7 +13,6 @@ import type {
   ProjectDataList,
   ResProjectArchive,
   ResProjectDetail,
-  ResProjectInvitation,
   ResSearchUser,
 } from "@/types/response";
 
@@ -33,28 +32,6 @@ const getProjectListData = async (
   } catch (error) {
     return await handleAccessTokenError(error, isRetry, () =>
       getProjectListData(true),
-    );
-  }
-};
-
-const getProjectListDataMore = async (
-  isRetry = false,
-  { start }: { start: number },
-): Promise<ProjectDataList> => {
-  try {
-    const accessToken = getAccessToken();
-    const res = await axios.post<ProjectDataList>(
-      `${SERVER_HOST}/api/v1/project/more`,
-      { start },
-      {
-        headers: { Authorization: `Bearer ${accessToken}` },
-      },
-    );
-
-    return res.data;
-  } catch (error) {
-    return await handleAccessTokenError(error, isRetry, () =>
-      getProjectListDataMore(true, { start }),
     );
   }
 };
@@ -291,63 +268,8 @@ const archiveProject = async (
   }
 };
 
-const getProjectInvitations = async (
-  isRetry = false,
-  { p_id }: { p_id: number | undefined },
-): Promise<ResProjectInvitation> => {
-  try {
-    const accessToken = getAccessToken();
-    const res = await axios.get(
-      `${SERVER_HOST}/api/v1/project/${p_id}/invitations`,
-      { headers: { Authorization: `Bearer ${accessToken}` } },
-    );
-
-    return res.data;
-  } catch (error) {
-    return await handleAccessTokenError(error, isRetry, () =>
-      getProjectInvitations(true, { p_id }),
-    );
-  }
-};
-
-const cancelProjectInvite = async (
-  isRetry = false,
-  { p_id, inbox_id }: { p_id: number; inbox_id: number },
-): Promise<void> => {
-  try {
-    const accessToken = getAccessToken();
-    await axios.delete(
-      `${SERVER_HOST}/api/v1/project/${p_id}/invitation/${inbox_id}`,
-      { headers: { Authorization: `Bearer ${accessToken}` } },
-    );
-  } catch (error) {
-    return await handleAccessTokenError(error, isRetry, () =>
-      cancelProjectInvite(true, { p_id, inbox_id }),
-    );
-  }
-};
-
-const switchPinProject = async (
-  isRetry = false,
-  { p_id, current_pin_status }: { p_id: number; current_pin_status: boolean },
-): Promise<void> => {
-  try {
-    const accessToken = getAccessToken();
-    await axios.put(
-      `${SERVER_HOST}/api/v1/project/${p_id}/pin`,
-      { current_pin_status },
-      { headers: { Authorization: `Bearer ${accessToken}` } },
-    );
-  } catch (error) {
-    return await handleAccessTokenError(error, isRetry, () =>
-      switchPinProject(true, { p_id, current_pin_status }),
-    );
-  }
-};
-
 export {
   getProjectListData,
-  getProjectListDataMore,
   deleteProject,
   searchProject,
   createProject,
@@ -358,7 +280,4 @@ export {
   getArchiveProject,
   searchArchiveProject,
   archiveProject,
-  getProjectInvitations,
-  cancelProjectInvite,
-  switchPinProject,
 };

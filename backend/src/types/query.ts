@@ -12,14 +12,6 @@ export interface ProjectData {
   describe: string;
 }
 
-export interface ProjectMembersData {
-  p_id: number;
-  user_id: number;
-  avatar_seed: string;
-  profile_url: string;
-  is_pin: boolean;
-}
-
 export interface TaskDate {
   p_id: number;
   user_name: string;
@@ -56,7 +48,6 @@ export interface ProjectDetail {
   profile_url: string | null;
   is_owner: boolean;
   is_archive_project: boolean;
-  is_pin: boolean;
   avatar_seed: string;
 }
 
@@ -74,15 +65,5 @@ export interface MemberDetail {
   avatar_seed: string;
   profile_url: string | null;
   position: string;
-  create_at: Date;
-}
-
-export interface ProjectInvitation {
-  inbox_id: number;
-  to_user_name: string;
-  to_user_avatar_seed: string;
-  to_user_profile_url: string | null;
-  position: string;
-  status: "accepted" | "pending" | "decline";
   create_at: Date;
 }

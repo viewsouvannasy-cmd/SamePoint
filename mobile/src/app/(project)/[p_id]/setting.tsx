@@ -8,7 +8,6 @@ import { useRef } from "react";
 import Icon from "@/components/icon/Icon";
 import { ArchiveProjectSheet } from "@/components/app/sheet/ArchiveProjectSheet";
 import { ProjectDangerSheet } from "@/components/app/sheet/ProjectDangerSheet";
-import { PinProjectSheet } from "@/components/app/sheet/PinProjectSheet";
 
 // context
 import { useCurrentMember } from "@/context/useCurrentMember";
@@ -18,8 +17,6 @@ const Setting = () => {
   const isDark = colorScheme === "dark";
   const addMemberSheetRef = useRef<BottomSheetModal>(null);
   const leaveProjectSheetRef = useRef<BottomSheetModal>(null);
-  const pinProjectSheetRef = useRef<BottomSheetModal>(null);
-
   const router = useRouter();
 
   const { data } = useCurrentMember();
@@ -63,39 +60,6 @@ const Setting = () => {
             </Pressable>
 
             <Pressable
-              onPress={() => pinProjectSheetRef.current?.present()}
-              className="bg-background-secondary-muted active:bg-border flex-row items-center justify-between px-4 py-3"
-            >
-              <View className="flex-row items-center gap-3">
-                <View className="flex h-6 w-6 items-center justify-center">
-                  <Icon
-                    name="pin"
-                    size={21}
-                    color={isDark ? "#ffffff" : "#000000"}
-                  />
-                </View>
-                <View>
-                  <Text className="text-foreground text-lg font-medium">
-                    Pin project
-                  </Text>
-                  <Text className="text-foreground-secondary text-sm">
-                    {data?.is_pin ? "Pinned" : "Not pinned"}
-                  </Text>
-                </View>
-              </View>
-              <Text className="text-foreground-secondary text-[13.5px]">
-                {data?.is_pin ? "On" : "Off"}
-              </Text>
-            </Pressable>
-          </View>
-        </View>
-
-        <View className="gap-2">
-          <Text className="text-foreground-secondary text-sm font-semibold">
-            MEMBERS
-          </Text>
-          <View className="bg-border gap-px overflow-hidden rounded-3xl">
-            <Pressable
               onPress={() => router.push("/(project)/(members)")}
               className="bg-background-secondary-muted active:bg-border flex-row items-center justify-between px-4 py-3"
             >
@@ -113,36 +77,6 @@ const Setting = () => {
                   </Text>
                   <Text className="text-foreground-secondary text-sm">
                     {data?.member_seeds.length} members
-                  </Text>
-                </View>
-              </View>
-
-              <Icon
-                name="chevron"
-                size={15}
-                strokeWidth={2}
-                color={isDark ? "#b5b5b5" : "#525252"}
-              />
-            </Pressable>
-
-            <Pressable
-              onPress={() => router.push("/(project)/invites")}
-              className="bg-background-secondary-muted active:bg-border flex-row items-center justify-between px-4 py-3"
-            >
-              <View className="flex-row items-center gap-3">
-                <View className="flex h-6 w-6 items-center justify-center">
-                  <Icon
-                    name="mail"
-                    size={21}
-                    color={isDark ? "#ffffff" : "#000000"}
-                  />
-                </View>
-                <View>
-                  <Text className="text-foreground text-lg font-medium">
-                    Invites
-                  </Text>
-                  <Text className="text-foreground-secondary text-sm">
-                    Track sent invites
                   </Text>
                 </View>
               </View>
@@ -226,6 +160,13 @@ const Setting = () => {
                   </Text>
                 </View>
               </View>
+
+              <Icon
+                name="chevron"
+                size={15}
+                strokeWidth={2}
+                color={isDark ? "#b5b5b5" : "#525252"}
+              />
             </Pressable>
             <Pressable
               onPress={() => leaveProjectSheetRef.current?.present()}
@@ -258,12 +199,18 @@ const Setting = () => {
                   </Text>
                 </View>
               </View>
+
+              <Icon
+                name="chevron"
+                size={15}
+                strokeWidth={2}
+                color={isDark ? "#b5b5b5" : "#525252"}
+              />
             </Pressable>
           </View>
         </View>
       </View>
 
-      <PinProjectSheet sheetRef={pinProjectSheetRef} />
       <ProjectDangerSheet sheetRef={leaveProjectSheetRef} />
       <ArchiveProjectSheet sheetRef={addMemberSheetRef} />
     </>

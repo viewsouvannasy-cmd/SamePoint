@@ -1,10 +1,11 @@
 // library
-import { View, Text, Pressable, useColorScheme } from "react-native";
+import { View, Text, Pressable } from "react-native";
 import { useRouter } from "expo-router";
 
 // components
 import { UserProfile } from "@/components/avatar/UserProfile";
-import Icon from "@/components/icon/Icon";
+
+// main components
 import { StatusTasks } from "./StatusTasks";
 
 // type
@@ -15,7 +16,6 @@ interface ProjectItemProps {
 }
 
 export function ProjectItem({ item }: ProjectItemProps) {
-  const isDark = useColorScheme() === "dark";
   const router = useRouter();
 
   const isAllEmpty =
@@ -44,7 +44,7 @@ export function ProjectItem({ item }: ProjectItemProps) {
       className="border-border bg-card-project relative gap-1 rounded-xl border p-3 transition-all active:opacity-60"
     >
       {/* header card section */}
-      <View className="flex-row items-center justify-between gap-2">
+      <View className="flex-row justify-between">
         <Text
           className="text-foreground flex-1 text-lg font-semibold"
           numberOfLines={1}
@@ -52,10 +52,6 @@ export function ProjectItem({ item }: ProjectItemProps) {
         >
           {item.project_name}
         </Text>
-
-        {item.is_pin && (
-          <Icon name="pin" size={17} color={isDark ? "#fff" : "#000"} />
-        )}
       </View>
 
       {/* body card section */}

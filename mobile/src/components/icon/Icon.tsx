@@ -16,8 +16,6 @@ import MembersIcon from "./icon-list/MembersIcon";
 import TickIcon from "./icon-list/TickIcon";
 import LogoutIcon from "./icon-list/LogoutIcon";
 import RestoreIcon from "./icon-list/RestoreIcon";
-import PinIcon from "./icon-list/PinIcon";
-import UnpinIcon from "./icon-list/UnpinIcon";
 
 // types
 import type { IconType } from "@/types/icon";
@@ -42,8 +40,6 @@ const icons = {
   tick: TickIcon,
   logout: LogoutIcon,
   restore: RestoreIcon,
-  pin: PinIcon,
-  unpin: UnpinIcon,
 } satisfies Record<string, ComponentType<IconType>>;
 
 type IconName = keyof typeof icons;

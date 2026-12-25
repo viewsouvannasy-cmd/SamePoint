@@ -13,10 +13,6 @@ import {
   deleteProject,
   getArchiveProject,
   searchArchiveProject,
-  getProjectInvites,
-  cancelInvitation,
-  getProjectListMore,
-  switchPinProject,
 } from "../controllers/project/project-controller.js";
 import {
   changeMemberPosition,
@@ -33,23 +29,19 @@ route.get("/", getProjectList);
 route.get("/archive", getArchiveProject);
 
 route.post("/", createProject);
-route.post("/more", getProjectListMore);
 route.post("/search", searchProject);
 route.post("/archive/search", searchArchiveProject);
 
 // project project detail
 route.get("/:p_id/detail", getProjectDetailData);
-route.get("/:p_id/invitations", getProjectInvites);
 
 route.post("/:p_id/search", searchUserToJoinPorject);
 route.post("/:p_id/invitation", sendInvitation);
 
 route.put("/:p_id", updateProject);
 route.put("/:p_id/archive", switchArchiveProject);
-route.put("/:p_id/pin", switchPinProject);
 
 route.delete("/:p_id", deleteProject);
-route.delete("/:p_id/invitation/:inbox_id", cancelInvitation);
 
 // member
 route.get("/:p_id/member", getProjectMembers);
