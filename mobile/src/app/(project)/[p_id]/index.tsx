@@ -41,7 +41,7 @@ import { useGetProjectChats } from "@/api/project/project";
 
 // type
 import type { ProjectChats } from "@/types/data";
-import type { SocketEvent } from "@/types/response";
+import type { SocketEvent, TypingMessage } from "@/types/response";
 
 import { socket } from "@/app/_layout";
 import LoadingDots from "@/components/load-state/LoadingDots";
@@ -50,7 +50,9 @@ const Index = () => {
   const insets = useSafeAreaInsets();
   const isDark = useColorScheme() === "dark";
 
-  const [isTyping, setIsTyping] = useState(false);
+  const [typingMemebrs, setTypingMemebrs] =
+    useState<Record<string, TypingMessage>>();
+  const timersRef = useRef(new Map<string, ReturnType<typeof setTimeout>>());
 
   const { data: currentMember } = useCurrentMember();
 
@@ -121,6 +123,16 @@ const Index = () => {
     [keyboardOffset, reversedChats],
   );
 
+  function removeTyping(memberId: string) {
+    clearTimeout(timersRef.current.get(memberId));
+    timersRef.current.delete(memberId);
+    setTypingMemebrs((prev) => {
+      const next = { ...prev };
+      delete next[memberId];
+      return next;
+    });
+  }
+
   useEffect(() => {
     if (!socket) return;
     const handleMessage = (event: MessageEvent) => {
@@ -136,9 +148,21 @@ const Index = () => {
         return;
       }
 
+      const memberId = String(message.data.m_id);
       if (message.type === "typing") {
-        setIsTyping(true);
-        setTimeout(() => setIsTyping(false), 2000);
+        setTypingMemebrs((prev) => ({
+          ...prev,
+          [memberId]: message.data,
+        }));
+        clearTimeout(timersRef.current.get(memberId));
+        timersRef.current.set(
+          memberId,
+          setTimeout(() => removeTyping(memberId), 50000),
+        );
+      }
+
+      if (message.type === "stop_typing") {
+        return;
       }
     };
 
@@ -146,6 +170,15 @@ const Index = () => {
 
     return () => socket?.removeEventListener("message", handleMessage);
   }, [currentMember]);
+
+  useEffect(() => {
+    const activeTimers = timersRef.current;
+
+    return () => {
+      activeTimers.forEach(clearTimeout);
+      activeTimers.clear();
+    };
+  }, []);
 
   return (
     <View
@@ -182,30 +215,33 @@ const Index = () => {
             />
           )}
           ListHeaderComponent={
-            isTyping ? (
-              <View
-                className="flex-row items-end gap-3"
-                style={{ marginTop: 10 }}
-              >
-                <View className="h-[28px] w-[28px]">
-                  <UserProfile
-                    avatar_seed="sdf"
-                    url={null}
-                    size={28}
-                    ring={false}
-                  />
-                </View>
-                <View className="max-w-[80%] gap-1">
-                  <Text className="text-foreground-secondary text-sm font-medium">
-                    View
-                  </Text>
-                  <View className="bg-background-muted w-full rounded-t-2xl rounded-br-2xl rounded-bl-md px-3.5 py-3">
-                    <LoadingDots
-                      size={5}
-                      color={isDark ? "#b5b5b5" : "#525252"}
-                    />
-                  </View>
-                </View>
+            typingMemebrs && Object.values(typingMemebrs).length > 0 ? (
+              <View className="mt-4 gap-2">
+                {Object.values(typingMemebrs).map((item, index) => {
+                  return (
+                    <View key={index} className="flex-row items-end gap-3">
+                      <View className="h-[28px] w-[28px]">
+                        <UserProfile
+                          avatar_seed={item.avatar_seed}
+                          url={item.profile_url}
+                          size={28}
+                          ring={false}
+                        />
+                      </View>
+                      <View className="max-w-[80%] gap-1">
+                        <Text className="text-foreground-secondary text-sm font-medium">
+                          {item.user_name} &#8226; {item.position}
+                        </Text>
+                        <View className="bg-background-muted self-start rounded-t-2xl rounded-br-2xl rounded-bl-md px-3.5 py-3">
+                          <LoadingDots
+                            size={5}
+                            color={isDark ? "#b5b5b5" : "#525252"}
+                          />
+                        </View>
+                      </View>
+                    </View>
+                  );
+                })}
               </View>
             ) : (
               <></>

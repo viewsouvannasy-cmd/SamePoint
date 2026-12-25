@@ -86,13 +86,13 @@ export interface ResProjectChats extends BaseReponse {
 
 // ======== socket ========== //
 
-type TypingMessage = Omit<
+export type TypingMessage = Omit<
   ProjectChats,
   "mc_id" | "content" | "type" | "create_at"
 >;
 
 export interface SocketEvent {
-  type: "message" | "typing";
+  type: "message" | "typing" | "stop_typing";
   data: ProjectChats | TypingMessage;
 }
 

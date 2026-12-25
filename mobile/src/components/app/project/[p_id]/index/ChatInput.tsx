@@ -25,7 +25,7 @@ export function ChatInput({ setLocalChats }: ChatInputProps) {
   const { mutate } = useMemberSendMessage();
 
   const handleSendMessage = () => {
-    if (!currentMember || inputMessge.length === 0) return;
+    if (!currentMember || inputMessge.trim().length === 0) return;
 
     setLocalChats((prev) => [
       ...(prev ?? []),

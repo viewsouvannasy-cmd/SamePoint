@@ -166,7 +166,6 @@ export function attactWebSocketServer(server: Server) {
       }
 
       if (type === "typing") {
-        console.log("run typing");
         broadcastToRoom(roomId, { type, data });
         return;
       }
