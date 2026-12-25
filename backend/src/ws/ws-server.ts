@@ -2,9 +2,11 @@ import { WebSocket, WebSocketServer } from "ws";
 import { Server } from "http";
 import jwt, { JwtPayload } from "jsonwebtoken";
 
+// utils
 import { getEnv } from "../utils/getEnv.js";
 
-let wss: WebSocketServer;
+// type
+import type { ProjectChats } from "../types/query.js";
 
 interface ClientSocket extends WebSocket {
   user: { user_id: number };
@@ -12,12 +14,25 @@ interface ClientSocket extends WebSocket {
   rooms: Set<string>;
 }
 
+type TypingMessage = Omit<
+  ProjectChats,
+  "mc_id" | "content" | "type" | "create_at"
+>;
+
+interface SocketPaylaod {
+  type: "message" | "typing";
+  data: ProjectChats | TypingMessage;
+}
+
+let wss: WebSocketServer;
+
 const rooms = new Map<string, Set<ClientSocket>>();
 
-function broadcastToRoom(payload: { content: string }) {
-  if (!wss) return;
+export function broadcastToRoom(roomId: string, payload: SocketPaylaod) {
+  const room = rooms.get(roomId);
+  if (!wss || !room) return;
 
-  for (const client of wss.clients) {
+  for (const client of room) {
     if (client.readyState !== WebSocket.OPEN) {
       continue;
     }
@@ -109,9 +124,9 @@ export function attactWebSocketServer(server: Server) {
 
     socket.on("message", (rawData) => {
       let msg: {
-        type: "join-room" | "leave-room" | "chat";
         roomId: string;
-        content: string;
+        type: "join-room" | "leave-room" | "typing";
+        data: TypingMessage;
       };
 
       // parse json and check data is json format
@@ -129,10 +144,10 @@ export function attactWebSocketServer(server: Server) {
         return;
       }
 
-      const { type, roomId, content } = msg;
+      const { roomId, type, data } = msg;
 
       //   check type is correct requried
-      if (type !== "join-room" && type !== "leave-room") {
+      if (type !== "join-room" && type !== "leave-room" && type !== "typing") {
         socket.send(JSON.stringify({ ok: false, msg: "Invalid type" }));
         return;
       }
@@ -150,8 +165,10 @@ export function attactWebSocketServer(server: Server) {
         return;
       }
 
-      if (type === "chat") {
-        broadcastToRoom({ content });
+      if (type === "typing") {
+        console.log("run typing");
+        broadcastToRoom(roomId, { type, data });
+        return;
       }
     });
 

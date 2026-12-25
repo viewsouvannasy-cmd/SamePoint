@@ -4,6 +4,8 @@ import {
   Platform,
   ScrollViewProps,
   ScrollView,
+  Text,
+  useColorScheme,
 } from "react-native";
 import {
   ComponentRef,
@@ -29,6 +31,7 @@ import Animated, {
 // components
 import { MessageItem } from "@/components/app/project/[p_id]/index/MessageItem";
 import { ChatInput } from "@/components/app/project/[p_id]/index/ChatInput";
+import { UserProfile } from "@/components/avatar/UserProfile";
 
 // context
 import { useCurrentMember } from "@/context/useCurrentMember";
@@ -38,23 +41,28 @@ import { useGetProjectChats } from "@/api/project/project";
 
 // type
 import type { ProjectChats } from "@/types/data";
+import type { SocketEvent } from "@/types/response";
 
 import { socket } from "@/app/_layout";
+import LoadingDots from "@/components/load-state/LoadingDots";
 
 const Index = () => {
   const insets = useSafeAreaInsets();
+  const isDark = useColorScheme() === "dark";
+
+  const [isTyping, setIsTyping] = useState(false);
 
   const { data: currentMember } = useCurrentMember();
 
   const { data } = useGetProjectChats(currentMember?.project.p_id);
   const chatsData = data?.data;
 
-  const [localMessage, setLocalMessage] = useState<ProjectChats[]>();
+  const [localChats, setLocalChats] = useState<ProjectChats[]>();
 
   const reversedChats: ProjectChats[] = useMemo(() => {
     if (!Array.isArray(chatsData)) return [];
-    return [...chatsData, ...(localMessage ? localMessage : [])].reverse();
-  }, [chatsData, localMessage]);
+    return [...chatsData, ...(localChats ? localChats : [])].reverse();
+  }, [chatsData, localChats]);
 
   const contentHeight = useSharedValue(0);
   const layoutHeight = useSharedValue(0);
@@ -116,13 +124,28 @@ const Index = () => {
   useEffect(() => {
     if (!socket) return;
     const handleMessage = (event: MessageEvent) => {
-      console.log(event.data);
+      const message = JSON.parse(event.data) as SocketEvent;
+
+      if (message.data.m_id === currentMember?.member.m_id) {
+        return;
+      }
+
+      if (message.type === "message") {
+        const data = message.data as ProjectChats;
+        setLocalChats((prev) => [...(prev ?? []), data]);
+        return;
+      }
+
+      if (message.type === "typing") {
+        setIsTyping(true);
+        setTimeout(() => setIsTyping(false), 2000);
+      }
     };
 
     socket.addEventListener("message", handleMessage);
 
     return () => socket?.removeEventListener("message", handleMessage);
-  }, []);
+  }, [currentMember]);
 
   return (
     <View
@@ -158,6 +181,36 @@ const Index = () => {
               newer={reversedChats?.[index - 1]}
             />
           )}
+          ListHeaderComponent={
+            isTyping ? (
+              <View
+                className="flex-row items-end gap-3"
+                style={{ marginTop: 10 }}
+              >
+                <View className="h-[28px] w-[28px]">
+                  <UserProfile
+                    avatar_seed="sdf"
+                    url={null}
+                    size={28}
+                    ring={false}
+                  />
+                </View>
+                <View className="max-w-[80%] gap-1">
+                  <Text className="text-foreground-secondary text-sm font-medium">
+                    View
+                  </Text>
+                  <View className="bg-background-muted w-full rounded-t-2xl rounded-br-2xl rounded-bl-md px-3.5 py-3">
+                    <LoadingDots
+                      size={5}
+                      color={isDark ? "#b5b5b5" : "#525252"}
+                    />
+                  </View>
+                </View>
+              </View>
+            ) : (
+              <></>
+            )
+          }
         />
       </View>
 
@@ -167,7 +220,7 @@ const Index = () => {
           opened: keyboardOffset,
         }}
       >
-        <ChatInput setLocalMessage={setLocalMessage} />
+        <ChatInput setLocalChats={setLocalChats} />
       </KeyboardStickyView>
     </View>
   );

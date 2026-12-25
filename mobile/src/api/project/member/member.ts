@@ -7,6 +7,7 @@ import {
   getMemberDetail,
   getProjectMembers,
   leaveProject,
+  memberSendMessage,
   searchMembers,
 } from "./member-func";
 
@@ -89,6 +90,16 @@ const useDeleteMember = () => {
   });
 };
 
+const useMemberSendMessage = () => {
+  return useMutation<
+    void,
+    AxiosError<CommonResponse>,
+    { p_id: number; m_id: number; content: string }
+  >({
+    mutationFn: (variable) => memberSendMessage(false, variable),
+  });
+};
+
 export {
   useLeaveProject,
   useGetProjectMembers,
@@ -96,4 +107,5 @@ export {
   useGetMemberDetail,
   useChangeMemberPosition,
   useDeleteMember,
+  useMemberSendMessage,
 };

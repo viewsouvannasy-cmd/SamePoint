@@ -92,7 +92,7 @@ export function MessageItem({ item, older, newer }: MessageItemProps) {
                 ring={false}
               />
             </View>
-            <Text className="text-foreground-secondary shrink text-sm font-medium">
+            <Text className="text-foreground-secondary shrink text-xs font-medium">
               {item.user_name} {item.content}
             </Text>
           </View>

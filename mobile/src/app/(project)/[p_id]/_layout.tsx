@@ -48,7 +48,7 @@ export default function Layout() {
     };
 
     const joinRoom = () =>
-      send({ type: "join-room", roomId: `p_id:${data.data[0].project.p_id}` });
+      send({ roomId: `p_id:${data.data[0].project.p_id}`, type: "join-room" });
 
     // send join room message to socket when it ready
     // if not wait until it connect and send join room again

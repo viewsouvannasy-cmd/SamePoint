@@ -96,7 +96,7 @@ export interface ProjectChats {
   m_id: number;
   user_name: string;
   avatar_seed: string;
-  profile_url: string;
+  profile_url: string | null;
   position: string;
   content: string;
   type: "syetem" | "user";

@@ -147,6 +147,26 @@ const deleteMember = async (
   }
 };
 
+const memberSendMessage = async (
+  isRetry = false,
+  { p_id, m_id, content }: { p_id: number; m_id: number; content: string },
+): Promise<void> => {
+  try {
+    const accessToken = getAccessToken();
+    await axios.post(
+      `${SERVER_HOST}/api/v1/project/${p_id}/member/${m_id}/chat`,
+      { content },
+      {
+        headers: { Authorization: `Bearer ${accessToken}` },
+      },
+    );
+  } catch (error) {
+    return await handleAccessTokenError(error, isRetry, () =>
+      memberSendMessage(true, { p_id, m_id, content }),
+    );
+  }
+};
+
 export {
   leaveProject,
   getProjectMembers,
@@ -154,4 +174,5 @@ export {
   getMemberDetail,
   changeMemberPosition,
   deleteMember,
+  memberSendMessage,
 };

@@ -26,6 +26,7 @@ import {
   getProjectMembers,
   leaveProject,
   searchMembers,
+  sendMessage,
 } from "../controllers/project/members/member-controller.js";
 
 const route = Router();
@@ -58,6 +59,7 @@ route.get("/:p_id/member", getProjectMembers);
 route.get("/:p_id/member/:m_id", getMemberDetail);
 
 route.post("/:p_id/member/search", searchMembers);
+route.post("/:p_id/member/:m_id/chat", sendMessage);
 
 route.put("/:p_id/member/:m_id/position", changeMemberPosition);
 

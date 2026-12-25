@@ -24,7 +24,7 @@ export const writeNewMessage = async (
   content: string,
   type: "user" | "system",
 ) => {
-  return write_sql`
+  return (await write_sql`
   INSERT INTO member_chats (p_id ,m_id , content, type)
   VALUES (
   ${p_id},
@@ -32,5 +32,6 @@ export const writeNewMessage = async (
   ${content},
   ${type}
   )
-  `;
+  RETURNING mc_id
+  `) as { mc_id: number }[];
 };

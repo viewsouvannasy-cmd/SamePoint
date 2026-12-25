@@ -84,6 +84,18 @@ export interface ResProjectChats extends BaseReponse {
   data: ProjectChats[];
 }
 
+// ======== socket ========== //
+
+type TypingMessage = Omit<
+  ProjectChats,
+  "mc_id" | "content" | "type" | "create_at"
+>;
+
+export interface SocketEvent {
+  type: "message" | "typing";
+  data: ProjectChats | TypingMessage;
+}
+
 // ======= error response type ============= //
 export interface PostResError extends Omit<BaseReponse, "msg"> {
   msg: {
